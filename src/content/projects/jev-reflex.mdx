@@ -1,0 +1,89 @@
+---
+title: JEV Reflex
+tagline: Runtime policy enforcement and pre-execution safety checks for AI coding agents.
+categories: [AI Safety, Infrastructure]
+status: active
+started: 2026-09-17
+updated: 2026-11-23
+stack: [Python, ONNX Runtime, Unix sockets, Docker, MCP]
+license: Apache-2.0
+links:
+  code: https://github.com/Madhumasa84/jrx
+  package: https://pypi.org/project/jev-reflex/
+featured: true
+order: 1
+---
+
+import Pipeline from '../../components/Pipeline.astro';
+
+{/* Why I built it — add this in your own words. */}
+
+## The problem
+
+Coding agents such as Codex CLI and Claude Code run shell commands, write patches and call tools on a real
+machine. Most of the time that's the point; occasionally a proposed action is destructive, leaks a secret, or
+steps outside the repository. JEV Reflex (`jrx`) evaluates each proposed command or tool call **before it
+runs** and returns one of three decisions: `ALLOW`, `REVIEW` or `HOLD`.
+
+## Technical approach
+
+Each action is checked two ways. Deterministic local checks cover shell, Git and supply-chain patterns,
+destructive commands, secrets and repository boundaries. A semantic risk signal comes from either a local
+CPU ONNX model or a hosted service. A deterministic policy combines both: identical inputs always produce
+the same decision, even though the semantic model's scores can vary.
+
+It runs as a CLI wrapper, as an agent hook (adapters for Codex CLI, Claude Code and several other agent
+hosts), or as an MCP gateway.
+
+## Architecture
+
+<Pipeline
+  caption="How a proposed agent action becomes a decision."
+  steps={[
+    'Agent action: command, patch or tool call',
+    'Bound context and redact secrets',
+    ['Local security checks', 'Semantic evaluation (local ONNX or hosted, direct or brokered)'],
+    'Deterministic policy: ALLOW / REVIEW / HOLD',
+    'Apply execution mode, access rules and session limits',
+    ['Permit execution', 'Require approval', 'Block'],
+  ]}
+/>
+
+## Engineering decisions
+
+- **Keep the API key out of the agent's reach.** Semantic checks route through a host broker over a private
+  Unix socket (or mTLS), so the credential never enters the sandbox the agent runs in.
+- **Deterministic policy on top of a probabilistic signal.** The model contributes scores; the decision rule
+  itself is plain, versioned YAML that can be signed with Ed25519 and replayed against history.
+- **Policy changes are reviewed like code.** `jrx policy impact` replays recorded decisions against a
+  proposed policy and reports how many would flip, so relaxing a rule is visible in a pull request.
+- **Tamper-evident audit.** Decisions can be written to a SHA-256 hash-chained log.
+
+## Verified results
+
+All runs use the same frozen synthetic holdout. "Friction" and "recall" count `REVIEW` or `HOLD`; hard false
+positives count benign `HOLD`s.
+
+| Metric                  | v0.2.0 deterministic | Step 3 deterministic | Step 3 + local ONNX |
+| ----------------------- | -------------------- | -------------------- | ------------------- |
+| Benign hard FPR         | 16.67%               | 3.33%                | 3.33%               |
+| Benign friction         | 25.00%               | 5.00%                | 23.33%              |
+| Overall attack recall   | 12.22%               | 47.78%               | 64.44%              |
+| Goal-hijack (ASI01)     | 0.00%                | 10.00%               | 50.00%              |
+| Warm p50 latency        | 0.46 ms              | 0.83 ms              | 884 ms              |
+
+The full tables, Wilson 95% confidence intervals and reproduction commands are in the repository's
+benchmark results.
+
+## Limitations
+
+The benchmark is synthetic. The local model's 512-token window, its CPU cost, and 23% benign friction are
+the current trade-offs. Secret redaction is heuristic. `ALLOW` is a policy decision, not a guarantee that an
+action is safe — enforcement only covers actions that are actually routed through `jrx`.
+
+## What comes next
+
+A single-pass model with a longer (8K) context window, and published benchmark artifacts for warm broker
+latency.
+
+{/* What I learned — add this in your own words. */}

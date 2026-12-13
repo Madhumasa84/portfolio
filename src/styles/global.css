@@ -1,0 +1,418 @@
+@import 'tailwindcss';
+
+/* Self-hosted fonts: no third-party font requests. Unicode ranges mean Tamil files load only when Tamil text appears. */
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/newsreader/wght-italic.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-400-italic.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/noto-sans-tamil/tamil-400.css';
+@import '@fontsource/noto-sans-tamil/tamil-600.css';
+@import '@fontsource/noto-serif-tamil/tamil-500.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --paper: #f8f7f2;
+  --ink: #191919;
+  --muted: #666666;
+  --line: #e3e1da;
+  --accent: #48634c;
+  --wash: #efeee7;
+  --mark: #dfe7dc;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --paper: #141414;
+  --ink: #eaeaea;
+  --muted: #a0a0a0;
+  --line: #303030;
+  --accent: #a4c2a5;
+  --wash: #1c1c1b;
+  --mark: #2a3529;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-serif: 'Newsreader Variable', 'Noto Serif Tamil', Georgia, 'Times New Roman', serif;
+  --font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-tamil-serif: 'Noto Serif Tamil', serif;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-wash: var(--wash);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 106.25%; /* 17px */
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 5rem;
+  }
+  ::selection {
+    background: var(--mark);
+    color: var(--ink);
+  }
+  :lang(ta) {
+    line-height: 1.85;
+    word-break: normal;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  a {
+    color: inherit;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Cross-document view transitions: a quiet cross-fade between pages in supporting browsers. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+@layer components {
+  /* An understated text link: ink with a thin accent underline that thickens on hover. */
+  .link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.15s, text-decoration-thickness 0.15s;
+  }
+  .link:hover {
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+  .link-accent {
+    color: var(--accent);
+  }
+
+  /* Small monospace metadata: dates, statuses, labels. */
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* A quiet bordered label. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.6;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0 0.4rem;
+    white-space: nowrap;
+  }
+  .tag-accent {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  }
+
+  /* Sections whose label hangs in the left margin on wide screens. */
+  .sect {
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 60rem) {
+    .sect {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  /* A hairline-separated list of entries. */
+  .rows > * + * {
+    border-top: 1px solid var(--line);
+  }
+
+  .filter-chip {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0.15rem 0.55rem;
+    cursor: pointer;
+    background: transparent;
+  }
+  .filter-chip:hover {
+    color: var(--ink);
+  }
+  .filter-chip[aria-pressed='true'] {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+}
+
+/* ---------- Long-form content ---------- */
+.prose {
+  max-width: 40rem;
+  font-size: 1.03rem;
+  line-height: 1.72;
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose h2 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin-top: 2.4em;
+}
+.prose h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin-top: 2em;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.6em;
+}
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 60%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.prose a:hover {
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+.prose a.wikilink {
+  text-decoration-style: dotted;
+}
+.prose a.external::after {
+  content: '↗';
+  font-size: 0.7em;
+  margin-left: 0.15em;
+  color: var(--muted);
+  text-decoration: none;
+  display: inline-block;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose li::marker {
+  color: var(--muted);
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1.1em;
+  font-family: var(--font-serif);
+  font-size: 1.15em;
+  font-style: italic;
+  color: var(--muted);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.5em 0;
+}
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.05em 0.3em;
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  background: var(--wash) !important;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+}
+.prose pre code {
+  font-family: inherit;
+}
+/* Shiki dual themes: colours come from --shiki-light / --shiki-dark. */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+[data-theme='dark'] .astro-code,
+[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  overflow-x: auto;
+}
+.prose th {
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid var(--ink);
+}
+.prose th,
+.prose td {
+  padding: 0.45rem 1rem 0.45rem 0;
+  vertical-align: top;
+}
+.prose td {
+  border-bottom: 1px solid var(--line);
+}
+.prose img {
+  border-radius: 2px;
+}
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.3em 0;
+}
+.prose .footnotes {
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.prose .footnotes h2 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 0;
+}
+.prose [data-footnote-ref] {
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  text-decoration: none;
+  color: var(--accent);
+}
+.prose .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Reading progress, driven by scroll position alone (no JavaScript). */
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 60;
+}
+@supports (animation-timeline: scroll()) {
+  .reading-progress {
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .reading-progress {
+    display: none;
+  }
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media print {
+  header[data-site-header],
+  footer[data-site-footer],
+  .no-print {
+    display: none !important;
+  }
+  html {
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+  }
+}
+
+/* Components embedded in prose opt out of prose list styling. */
+.prose .not-prose ol,
+.prose .not-prose ul {
+  list-style: none;
+  padding-left: 0;
+}
+.prose .not-prose li + li {
+  margin-top: 0;
+}

@@ -1,0 +1,23 @@
+---
+// One line of a curated list: a small label on the left, a title and description on the right.
+interface Props {
+  href: string;
+  label: string;
+  title: string;
+  description?: string;
+  external?: boolean;
+  lang?: string;
+}
+const { href, label, title, description, external = false, lang } = Astro.props;
+---
+<li class="py-4 grid gap-1 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-6">
+  <p class="meta sm:pt-[0.3rem]">{label}</p>
+  <div lang={lang}>
+    <a href={href} class="link font-serif text-[1.2rem] leading-snug" rel={external ? 'noopener' : undefined}>
+      {title}{external && <span class="text-muted text-[0.75em] ml-1" aria-hidden="true">↗</span>}
+      {external && <span class="sr-only"> (external site)</span>}
+    </a>
+    {description && <p class="text-muted text-[0.95rem] mt-1">{description}</p>}
+    <slot />
+  </div>
+</li>

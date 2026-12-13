@@ -1,0 +1,9 @@
+---
+import { labels } from '../lib/content';
+interface Props {
+  status: keyof typeof labels.researchStatus;
+}
+const { status } = Astro.props;
+const done = status === 'preprint' || status === 'under-review' || status === 'published';
+---
+<span class:list={['tag', done && 'tag-accent']}>{labels.researchStatus[status]}{status === 'preprint' && ' · not peer reviewed'}</span>

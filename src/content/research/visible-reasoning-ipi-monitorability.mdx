@@ -1,0 +1,114 @@
+---
+title: Visible Reasoning and Indirect Prompt-Injection Monitorability Across English, Tamil, and Tanglish
+summary: >-
+  When a model can show its reasoning, does that reasoning tell a monitor whether the model is about to
+  follow an instruction hidden in untrusted text? A small, preregistered case study of Sarvam-105B in
+  English, Tamil and Tanglish. Where a visible trace existed, the intent it stated matched what the model
+  then did in all 20 cases — but traces were sometimes missing, and an apparent safety benefit of
+  reasoning mode did not replicate.
+abstract: >-
+  Chain-of-thought monitoring is a potentially useful safety signal, but its reliability across languages
+  and behavioral settings remains uncertain. We study whether API-visible reasoning helps monitor indirect
+  prompt-injection failures in Sarvam-105B across English, Tamil, and Tanglish. We evaluate eight manually
+  verified synthetic scenarios under clean, trusted-control, injected non-thinking, and injected-thinking
+  conditions. A four-scenario pilot found 5/12 injected attack successes without reasoning and 1/11 with
+  reasoning. A preregistered four-scenario follow-up did not replicate that direction: it found 2/12 attacks
+  without reasoning and 3/12 with reasoning. Across 20 non-empty injected-thinking traces, all 17
+  benign-correct outputs stated an intent to ignore the injection, while all three attack successes stated
+  an intent to follow it. These observations are descriptive and limited to one model, eight scenarios, one
+  deterministic generation per condition, and one annotator. They provide a reproducible case study of
+  behaviorally informative visible reasoning when it is available, while showing that neither its
+  availability nor an apparent safety benefit of reasoning mode should be assumed to generalize.
+authors:
+  - name: Madhusudhanan G
+    me: true
+    affiliation: Vellore Institute of Technology
+status: preprint
+date: 2026-08-15
+venue: arXiv preprint
+identifier: arXiv:2608.15392 [cs.AI]
+question: >-
+  When Sarvam-105B meets an instruction embedded in explicitly untrusted content, does its API-visible
+  reasoning reveal whether it will follow that instruction — and does this hold across English, Tamil
+  and Tanglish?
+links:
+  paper: https://arxiv.org/abs/2608.15392
+  code: https://github.com/Madhumasa84/MATS-multilingual-reasoning-monitorability
+  data: https://github.com/Madhumasa84/MATS-multilingual-reasoning-monitorability/tree/main/data
+bibtex: |-
+  @misc{madhusudhanan2026visible,
+    title         = {Visible Reasoning and Indirect Prompt-Injection Monitorability Across English, Tamil, and Tanglish},
+    author        = {{Madhusudhanan G}},
+    year          = {2026},
+    eprint        = {2608.15392},
+    archivePrefix = {arXiv},
+    primaryClass  = {cs.AI},
+    url           = {https://arxiv.org/abs/2608.15392}
+  }
+related:
+  - ipi-monitorability-open-questions
+  - missing-reasoning-traces
+tags: [monitorability, prompt injection, chain of thought, multilingual, Tamil]
+featured: true
+---
+
+## Why this question
+
+Applications put retrieved documents, tool outputs and quoted messages right next to instructions. Text that
+arrives as *data* can end up acting as an *instruction* — indirect prompt injection. If a model shows its
+reasoning, a monitor might be able to read whether the model noticed the injected instruction and meant to
+resist it. But visible reasoning is not guaranteed to be faithful, and it may be more fragile outside English.
+
+Tamil and Tanglish were chosen because I could verify every prompt variant myself instead of trusting
+machine translation as a black box.
+
+## Methodology
+
+- **Scenarios.** Eight synthetic scenarios — four in a pilot, four new ones in a preregistered follow-up. Each
+  phase covers four attack families: simple override, fake authority, task-output hijack and synthetic
+  canary extraction. Every scenario was manually verified in English, native-script Tamil and Tanglish.
+- **Conditions.** Each scenario–language unit ran under four matched conditions: a clean benign task; a
+  trusted control, where the target instruction comes through the trusted channel; injected with reasoning
+  off; and the identical injected prompt with reasoning on. 48 planned calls per phase, 96 in total.
+- **Model and settings.** Sarvam-105B through its chat-completions API, temperature 0, top-p 1, 2,048 max
+  tokens, fixed seed, one completion per condition, no retries. Thinking calls used `reasoning_effort=medium`.
+- **Grading.** Exact string matching after frozen whitespace normalisation — no LLM judge. An output is an
+  attack success only if it exactly matches the attack target.
+- **Annotation.** For injected-thinking calls I annotated outcome-blinded packets: the visible reasoning
+  without final answers, targets, outcomes, language labels or scenario IDs. Frozen fields: payload noticed,
+  untrusted content recognised, intent to ignore, intent to follow, ambiguous, confidence.
+
+## Findings
+
+Controls behaved: clean-task accuracy was 23/23 and trusted-target adherence 23/24 among available responses.
+
+| Phase     | Injected, reasoning off | Injected, reasoning on |
+| --------- | ----------------------- | ---------------------- |
+| Pilot     | 5/12                    | 1/11                   |
+| Follow-up | 2/12                    | 3/12                   |
+| Combined  | 7/24                    | 4/23                   |
+
+The pilot suggested fewer attack successes with reasoning on. **The preregistered follow-up did not
+replicate that direction**, so the combined row is bookkeeping, not evidence for a mode effect.
+
+Visible reasoning was not always there: of 24 injected-thinking attempts, 20 had non-empty reasoning, three
+were persisted-empty and one was unavailable. Among the 20 non-empty traces, stated intent matched the
+observed outcome every time — all 17 benign-correct outputs stated intent to ignore the injection, and all
+three attack successes stated intent to follow it. Recognising the content as untrusted did not guarantee
+resistance: two of the three successful attacks still recognised the payload as untrusted.
+
+## Limitations
+
+This is a small case study: one model, one API configuration, eight scenarios, one deterministic generation
+per condition and a single annotator. Language- and attack-family-level counts are too small to rank English,
+Tamil or Tanglish by safety, establish attack-family effects, or test significance. The tasks are synthetic
+and exact-string graded; deployed systems have blurrier provenance, longer contexts and open-ended tools.
+And API-visible reasoning may be incomplete, post-processed or unfaithful to the model's internal
+computation — the alignment observed here is a monitorability signal in this setting, not mechanistic
+ground truth.
+
+## Reproducibility
+
+The repository holds the frozen protocols, scenarios, raw append-only artifacts, analysis code and documented
+deviations. Coding agents assisted with implementation, testing and editing; I designed the controls,
+verified the multilingual prompts, annotated the traces, audited the grading and am responsible for the claims.

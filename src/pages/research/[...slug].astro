@@ -1,0 +1,96 @@
+---
+import 'katex/dist/katex.min.css';
+import { render, getEntries } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import { url } from '../../lib/url';
+import { formatDate } from '../../lib/dates';
+import { researchEntries, entryPath, backlinks } from '../../lib/content';
+import { scholarlyLd } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  return (await researchEntries()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const related = await getEntries(d.related);
+const linkedFrom = ((await backlinks()).get(entryPath('research', entry.id)) ?? []).filter(
+  (l) => !related.some((r) => entryPath('notes', r.id) === l.href),
+);
+const pageUrl = new URL(url(entryPath('research', entry.id)), Astro.site).href;
+const isWrittenUp = ['preprint', 'under-review', 'published'].includes(d.status);
+---
+<BaseLayout
+  title={d.title}
+  description={d.summary}
+  type="article"
+  published={d.date}
+  modified={d.updated}
+  lang={d.lang}
+  jsonLd={isWrittenUp ? scholarlyLd({ title: d.title, abstract: d.abstract ?? d.summary, url: pageUrl, date: d.date, authors: d.authors, paper: d.links.paper, code: d.links.code, identifier: d.identifier, status: d.status }) : undefined}
+>
+  <article>
+    <header class="max-w-[46rem]">
+      <p class="kicker"><a class="hover:text-ink" href={url('/research/')}>Research</a></p>
+      <h1 class="mt-3 font-serif text-[clamp(1.9rem,4.4vw,2.9rem)] leading-[1.12] tracking-[-0.02em]">{d.title}</h1>
+      <p class="mt-4 text-[1rem]">
+        {d.authors.map((a, i) => (<>{i > 0 && ', '}<span class:list={[a.me && 'font-medium']}>{a.name}</span>{a.affiliation && <span class="text-muted"> ({a.affiliation})</span>}</>))}
+      </p>
+    </header>
+
+    <dl class="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-4 max-w-[46rem] text-[0.9rem]">
+      <div><dt class="kicker">Status</dt><dd class="mt-1"><StatusTag status={d.status} /></dd></div>
+      <div><dt class="kicker">{isWrittenUp ? 'Date' : 'Updated'}</dt><dd class="mt-1 meta !text-ink">{formatDate(d.updated ?? d.date)}</dd></div>
+      {d.venue && <div><dt class="kicker">Venue</dt><dd class="mt-1">{d.venue}</dd></div>}
+      {(d.links.paper || d.links.code || d.links.data) && (
+        <div><dt class="kicker">Links</dt><dd class="mt-1 flex flex-wrap gap-x-3">
+          {d.links.paper && <a class="link" href={d.links.paper}>Paper</a>}
+          {d.links.code && <a class="link" href={d.links.code}>Code</a>}
+          {d.links.data && <a class="link" href={d.links.data}>Data</a>}
+        </dd></div>
+      )}
+    </dl>
+
+    <div class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,40rem)_1fr]">
+      <div>
+        <section aria-labelledby="question-h" class="border-l-2 border-accent pl-5">
+          <h2 id="question-h" class="kicker">Research question</h2>
+          <p class="mt-2 font-serif text-[1.25rem] leading-snug">{d.question}</p>
+        </section>
+
+        {d.abstract && (
+          <section aria-labelledby="abstract-h" class="mt-10">
+            <h2 id="abstract-h" class="kicker">Abstract</h2>
+            <p class="mt-3 text-[0.98rem] leading-[1.75]">{d.abstract}</p>
+          </section>
+        )}
+
+        <div class="prose mt-6"><Content /></div>
+
+        {d.bibtex && (
+          <section id="cite" aria-labelledby="cite-h" class="mt-14">
+            <div class="flex items-center justify-between max-w-[40rem]">
+              <h2 id="cite-h" class="kicker">Cite</h2>
+              <CopyButton target="bibtex" label="Copy BibTeX" />
+            </div>
+            <pre id="bibtex" tabindex="0" aria-label="BibTeX citation" class="mt-3 font-mono text-[0.78rem] leading-relaxed bg-wash border border-line p-4 overflow-x-auto max-w-[40rem]">{d.bibtex}</pre>
+          </section>
+        )}
+      </div>
+
+      {(related.length > 0 || linkedFrom.length > 0) && (
+        <aside class="lg:pt-1" aria-label="Related notes">
+          <h2 class="kicker">Related notes</h2>
+          <ul class="mt-3 space-y-3">
+            {[...related.map((r) => ({ href: entryPath('notes', r.id), title: r.data.title })), ...linkedFrom].map((n) => (
+              <li><a class="link font-serif text-[1.05rem] leading-snug" href={url(n.href)}>{n.title}</a></li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </article>
+</BaseLayout>

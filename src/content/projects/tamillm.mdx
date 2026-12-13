@@ -1,0 +1,79 @@
+---
+title: TamilLM
+tagline: A Tamil instruction-tuning seed dataset and the tooling that keeps it honest.
+categories: [NLP]
+status: maintained
+started: 2026-06-02
+updated: 2026-08-26
+stack: [Python, JSON Schema, pytest]
+license: MIT
+links:
+  code: https://github.com/Madhumasa84/TamilLM
+featured: true
+order: 3
+---
+
+import Pipeline from '../../components/Pipeline.astro';
+
+{/* Why I built it — add this in your own words. */}
+
+## The problem
+
+Tamil instruction data is often English data translated into Tamil, and it reads like it. TamilLM is a
+200-pair instruction–response seed dataset written to be Tamil-first, plus a validator that checks the data
+before anyone trains on it. The repository is about dataset quality and reproducibility; it does not
+contain a model.
+
+## Technical approach
+
+The first 50 pairs were written by hand; a later expansion added 150 with regional coverage and a refined
+taxonomy. Records span seven registers — from WhatsApp-style spoken Tamil to literary prose, news and
+explicit Tamil–English code-switching — across eight domains, eight task types and seven regional
+variants.
+
+<Pipeline
+  caption="What the validator does with each release."
+  steps={[
+    'JSONL records',
+    'Pass 1: register every prompt and response for duplicate detection',
+    'Pass 2: schema, script-ratio, register and naturalness checks',
+    'Near-duplicates flagged for human review',
+    'Clean set, report, deterministic splits and checksums',
+  ]}
+/>
+
+## Engineering decisions
+
+- **Character trigrams, not word n-grams**, for near-duplicate detection. Tamil is agglutinative, so two
+  inflected forms can differ by a single character. See [[character-trigrams-for-tamil]].
+- **Flag near-duplicates, don't auto-reject them.** Two pairs on the same topic in different dialects are
+  structurally similar but linguistically distinct. The 0.70 threshold was calibrated between known-good
+  dialect pairs and known-bad templated pairs — see [[calibrating-near-duplicate-thresholds]].
+- **Keep duplicates in the same split.** The deterministic splitter uses stable hashing so exact duplicates
+  never straddle train and evaluation.
+- **A failed record is a data finding, not a crash.** The validator exits non-zero only when it cannot do
+  its job.
+
+## Challenges
+
+Three Tamil-specific Unicode problems: combining vowel signs inflating the Tamil-script ratio; English
+loanwords written in Tamil script in one record and in Latin script in another; and dialect variants sitting
+just under the near-duplicate threshold.
+
+## Verified results
+
+Release v1.0: 200 records, 200 valid, 0 errors, 0 duplicates, 21 reviewed warnings, aggregate quality score
+98.4 / 100, 64 passing tests.
+
+## Limitations
+
+Two hundred pairs is a seed, not a training set. The quality score measures the validator's own checks, not
+downstream model quality. Remaining warnings are mostly expected false positives on intentionally
+code-mixed records.
+
+## What comes next
+
+New domains (health, finance, workplace) and task types (comparison, multi-step reasoning), as listed in the
+repository's roadmap.
+
+{/* What I learned — add this in your own words. */}

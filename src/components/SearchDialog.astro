@@ -1,0 +1,87 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+const pagefindUrl = url('/pagefind/pagefind.js');
+---
+<dialog data-search aria-label="Search the site" class="m-0 sm:mx-auto sm:mt-[12vh] w-full sm:max-w-[38rem] max-h-[100dvh] sm:max-h-[70vh] bg-paper text-ink border border-line p-0 backdrop:bg-black/30 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.35)]">
+  <form method="dialog" class="flex items-center gap-3 border-b border-line px-4" role="search" onsubmit="return false">
+    <Icon name="search" class="text-muted shrink-0" />
+    <label for="site-search" class="sr-only">Search</label>
+    <input id="site-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search research, projects, writing and notes"
+      class="w-full h-14 bg-transparent outline-none text-[1rem] placeholder:text-muted" />
+    <button type="button" data-search-close class="meta border border-line rounded-[2px] px-1.5 hover:text-ink" aria-label="Close search">esc</button>
+  </form>
+  <div class="overflow-y-auto max-h-[calc(70vh-3.5rem)]">
+    <p data-search-status class="meta px-4 py-3" role="status" aria-live="polite"></p>
+    <ol data-search-results class="rows"></ol>
+  </div>
+</dialog>
+
+<script define:vars={{ pagefindUrl }}>
+  const dialog = document.querySelector('[data-search]');
+  const input = dialog.querySelector('input');
+  const list = dialog.querySelector('[data-search-results]');
+  const status = dialog.querySelector('[data-search-status]');
+  let loading;
+  let seq = 0;
+
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  // One shared load: opening the dialog and the first keystroke must not import Pagefind twice.
+  function load() {
+    loading ??= import(/* @vite-ignore */ pagefindUrl)
+      .then(async (pf) => { await pf.init(); return pf; })
+      .catch(() => null);
+    return loading;
+  }
+
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+    load().then((pf) => {
+      if (!pf) status.textContent = 'Search is built with the site. Run "npm run build" and "npm run preview" to try it locally.';
+    });
+  }
+
+  async function search(q) {
+    const id = ++seq;
+    const pf = await load();
+    if (!pf) return;
+    if (!q.trim()) { list.innerHTML = ''; status.textContent = ''; return; }
+    const res = await pf.debouncedSearch(q, {}, 150);
+    if (res === null || id !== seq) return;
+    const data = await Promise.all(res.results.slice(0, 8).map((r) => r.data()));
+    if (id !== seq) return;
+    status.textContent = res.results.length ? `${res.results.length} result${res.results.length === 1 ? '' : 's'}` : 'No results';
+    list.innerHTML = data.map((d) => `
+      <li><a href="${esc(d.url)}" class="block px-4 py-3 hover:bg-wash focus:bg-wash outline-none">
+        <span class="block meta">${esc(d.meta.section || '')}</span>
+        <span class="block font-serif text-[1.1rem]">${esc(d.meta.title || d.url)}</span>
+        <span class="block text-[0.88rem] text-muted [&_mark]:bg-transparent [&_mark]:text-ink [&_mark]:font-medium">${d.excerpt}</span>
+      </a></li>`).join('');
+  }
+
+  input.addEventListener('input', () => search(input.value));
+  input.addEventListener('keydown', (e) => {
+    // In a search field, Escape would only clear the text; close the dialog instead.
+    if (e.key === 'Escape') { e.preventDefault(); dialog.close(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector('a')?.focus(); }
+  });
+  list.addEventListener('keydown', (e) => {
+    const links = [...list.querySelectorAll('a')];
+    const i = links.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' && i < links.length - 1) { e.preventDefault(); links[i + 1].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? links[i - 1] : input).focus(); }
+  });
+  dialog.querySelector('[data-search-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
+  document.addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+      e.preventDefault();
+      open();
+    }
+  });
+</script>

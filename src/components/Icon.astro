@@ -1,0 +1,21 @@
+---
+// Thin wrapper so every icon is decorative by default and sized consistently.
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
+import Search from '@lucide/astro/icons/search';
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Copy from '@lucide/astro/icons/copy';
+import Check from '@lucide/astro/icons/check';
+
+const icons = { sun: Sun, moon: Moon, search: Search, menu: Menu, x: X, 'arrow-up-right': ArrowUpRight, copy: Copy, check: Check };
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+  class?: string;
+}
+const { name, size = 16, class: className } = Astro.props;
+const Component = icons[name];
+---
+<Component size={size} stroke-width={1.6} class={className} aria-hidden="true" focusable="false" />

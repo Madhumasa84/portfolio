@@ -1,0 +1,12 @@
+---
+// Growth stage of a note, as a small glyph plus its name.
+import { labels } from '../lib/content';
+interface Props {
+  maturity: keyof typeof labels.maturity;
+}
+const { maturity } = Astro.props;
+const glyph = { seedling: '○', growing: '◐', evergreen: '●' }[maturity];
+---
+<span class="meta inline-flex items-center gap-1.5" title={`${labels.maturity[maturity]} note`}>
+  <span class="text-accent" aria-hidden="true">{glyph}</span>{labels.maturity[maturity]}
+</span>

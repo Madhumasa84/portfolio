@@ -1,0 +1,52 @@
+---
+// Filter chips for a list. Items carry data-filter-values="slug-a slug-b". Without JavaScript every item
+// stays visible; with it, the choice is reflected in ?{param}= so filtered views can be shared.
+interface Props {
+  param: string;
+  label: string;
+  options: { value: string; label: string; count?: number }[];
+  list: string;
+}
+const { param, label, options, list } = Astro.props;
+---
+<div class="no-print hidden [.js_&]:flex flex-wrap items-center gap-2" data-filter-bar data-param={param} data-list={list} role="group" aria-label={label}>
+  <button type="button" class="filter-chip" data-value="" aria-pressed="true">All</button>
+  {options.map((o) => (
+    <button type="button" class="filter-chip" data-value={o.value} aria-pressed="false">
+      {o.label}{o.count !== undefined && <span class="opacity-60 ml-1">{o.count}</span>}
+    </button>
+  ))}
+</div>
+<p class="sr-only" role="status" aria-live="polite" data-filter-status></p>
+
+<script>
+  document.documentElement.classList.add('js');
+  document.querySelectorAll<HTMLElement>('[data-filter-bar]').forEach((bar) => {
+    const param = bar.dataset.param!;
+    const list = document.querySelector(bar.dataset.list!);
+    const status = bar.nextElementSibling as HTMLElement;
+    const chips = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    const apply = (value: string, push = true) => {
+      let shown = 0;
+      list?.querySelectorAll<HTMLElement>('[data-filter-values]').forEach((item) => {
+        const match = !value || item.dataset.filterValues!.split(' ').includes(value);
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      // Hide group headings whose items are all filtered out.
+      list?.querySelectorAll<HTMLElement>('[data-filter-group]').forEach((g) => {
+        g.hidden = !g.querySelector('[data-filter-values]:not([hidden])');
+      });
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.value === value)));
+      status.textContent = `${shown} shown`;
+      if (push) {
+        const u = new URL(location.href);
+        value ? u.searchParams.set(param, value) : u.searchParams.delete(param);
+        history.replaceState(null, '', u);
+      }
+    };
+    chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.value!)));
+    const initial = new URL(location.href).searchParams.get(param);
+    if (initial && chips.some((c) => c.dataset.value === initial)) apply(initial, false);
+  });
+</script>

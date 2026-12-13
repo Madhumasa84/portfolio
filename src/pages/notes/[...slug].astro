@@ -1,0 +1,50 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Maturity from '../../components/Maturity.astro';
+import { url } from '../../lib/url';
+import { formatDate, isoDate } from '../../lib/dates';
+import { noteEntries, entryPath, backlinks, labels } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await noteEntries()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const linkedFrom = (await backlinks()).get(entryPath('notes', entry.id)) ?? [];
+const kind = { notes: 'Note', research: 'Research', projects: 'Project', writing: 'Writing' } as const;
+---
+<BaseLayout title={d.title} description={d.description ?? `A note on ${d.title}.`} type="article" published={d.created} modified={d.updated} lang={d.lang}>
+  <article class="max-w-[40rem]">
+    <header>
+      <p class="kicker"><a class="hover:text-ink" href={url('/notes/')}>Notes</a> · {labels.noteCategory[d.category]}</p>
+      <h1 class="mt-3 font-serif text-[clamp(1.9rem,4.4vw,2.7rem)] leading-[1.12] tracking-[-0.02em]">{d.title}</h1>
+      <p class="mt-4 meta flex flex-wrap gap-x-4 gap-y-1">
+        <Maturity maturity={d.maturity} />
+        <span>planted <time datetime={isoDate(d.created)}>{formatDate(d.created)}</time></span>
+        {d.updated && <span>tended <time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time></span>}
+      </p>
+    </header>
+
+    <div class="prose mt-10"><Content /></div>
+
+    <section class="mt-16 border-t border-line pt-5" aria-labelledby="backlinks-h">
+      <h2 id="backlinks-h" class="kicker">Linked from</h2>
+      {linkedFrom.length > 0 ? (
+        <ul class="mt-3 space-y-2">
+          {linkedFrom.map((l) => (
+            <li class="flex gap-3 items-baseline">
+              <span class="meta w-16 shrink-0">{kind[l.collection]}</span>
+              <a class="link font-serif text-[1.08rem]" href={url(l.href)}>{l.title}</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="mt-2 meta">Nothing links here yet.</p>
+      )}
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { pages } from '../config/pages';
+import { site } from '../config/site';
+import { formatDate, isoDate } from '../lib/dates';
+import { getContribution, prUrl } from '../lib/github';
+
+const entries = (await getCollection('opensource')).sort((a, b) => a.data.order - b.data.order);
+const contributions = await Promise.all(entries.map(getContribution));
+const typeLabel = { fix: 'Fix', feature: 'Feature', docs: 'Docs', performance: 'Performance', tests: 'Tests', refactor: 'Refactor' } as const;
+const meta = pages['/open-source/'];
+---
+<BaseLayout title={meta.title} description={meta.description}>
+  <PageHeader title="Open source">
+    <p>
+      Projects where my changes were reviewed and merged by their maintainers, with the technical context
+      for the ones that mattered most. Counts are fetched from GitHub when the site is built.
+    </p>
+  </PageHeader>
+
+  <div class="space-y-16">
+    {contributions.map(({ entry, merged, asOf, source, prs }) => {
+      const d = entry.data;
+      const highlighted = new Set(d.highlights.map((h) => h.number));
+      const others = (prs ?? []).filter((p) => !highlighted.has(p.number));
+      return (
+        <section class="sect" id={entry.id} aria-labelledby={`${entry.id}-h`}>
+          <div class="space-y-1">
+            <p class="kicker">{d.area}</p>
+            <p class="meta">
+              {merged} merged PR{merged === 1 ? '' : 's'}<br />
+              <span title={source === 'github' ? 'Fetched from GitHub when the site was built' : 'Recorded value; GitHub was unreachable at build time'}>
+                as of <time datetime={isoDate(asOf)}>{formatDate(asOf)}</time>
+              </span>
+            </p>
+          </div>
+          <div class="min-w-0">
+            <h2 id={`${entry.id}-h`} class="font-serif text-[1.8rem] leading-tight">
+              <a class="link" href={`https://github.com/${d.repo}`}>{d.name}</a>
+            </h2>
+            <p class="meta mt-1">{d.repo}</p>
+            <p class="mt-4 max-w-[40rem]">{d.context}</p>
+
+            {d.highlights.length > 0 && (
+              <ol class="mt-6 rows border-y border-line">
+                {d.highlights.map((h) => (
+                  <li class="py-4 grid gap-1 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-5">
+                    <p class="meta sm:pt-1 space-x-2 sm:space-x-0 sm:space-y-1">
+                      <span class="sm:block"><a class="link-accent underline decoration-1 underline-offset-2" href={prUrl(d.repo, h.number)}>#{h.number}</a></span>
+                      <span class="sm:block">{typeLabel[h.type]} · merged</span>
+                      <time class="sm:block" datetime={isoDate(h.merged)}>{formatDate(h.merged)}</time>
+                    </p>
+                    <div>
+                      <h3 class="font-sans font-medium text-[1rem] leading-snug tracking-normal">
+                        <a class="link" href={prUrl(d.repo, h.number)}>{h.title}</a>
+                      </h3>
+                      <p class="mt-1 text-muted text-[0.94rem] max-w-[38rem] [&_code]:font-mono [&_code]:text-[0.88em]" set:html={h.context.replace(/`([^`]+)`/g, '<code>$1</code>')} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            {others.length > 0 && (
+              <details class="mt-5 group">
+                <summary class="cursor-pointer text-[0.9rem] text-muted hover:text-ink">
+                  {others.length} more merged pull request{others.length === 1 ? '' : 's'}
+                </summary>
+                <ul class="mt-3 space-y-1.5 text-[0.9rem]">
+                  {others.map((p) => (
+                    <li class="grid grid-cols-[4.5rem_6.5rem_minmax(0,1fr)] gap-3">
+                      <a class="meta link-accent underline decoration-1 underline-offset-2" href={p.url}>#{p.number}</a>
+                      <time class="meta" datetime={p.merged}>{formatDate(new Date(p.merged))}</time>
+                      <span>{p.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <p class="mt-16 meta max-w-[40rem]">
+    Everything else is on <a class="link" href={site.profiles.github}>GitHub</a>. Security-relevant fixes are
+    listed only after they have been merged publicly.
+  </p>
+</BaseLayout>

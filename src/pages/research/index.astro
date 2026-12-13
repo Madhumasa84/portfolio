@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import { pages } from '../../config/pages';
+import { site } from '../../config/site';
+import { url } from '../../lib/url';
+import { formatDate, formatMonth } from '../../lib/dates';
+import { researchEntries, noteEntries, entryPath, labels } from '../../lib/content';
+
+const all = await researchEntries();
+const FINISHED = ['preprint', 'under-review', 'published'];
+const writtenUp = all.filter((r) => FINISHED.includes(r.data.status));
+const ongoing = all.filter((r) => !FINISHED.includes(r.data.status));
+const notes = await noteEntries();
+const questions = notes.filter((n) => n.data.category === 'research-questions');
+const experiments = notes.filter((n) => n.data.category === 'ml-experiments');
+const meta = pages['/research/'];
+---
+<BaseLayout title={meta.title} description={meta.description}>
+  <PageHeader title="Research">
+    <p>
+      I’m early in my research career. This page keeps what has been written up separate from what I’m still
+      working out, and says plainly which is which.
+    </p>
+  </PageHeader>
+
+  <div class="space-y-16">
+    <Section title="Publications & preprints" id="publications">
+      <ol class="rows -mt-4">
+        {writtenUp.map((r) => (
+          <li class="py-5">
+            <article>
+              <p class="meta flex flex-wrap items-center gap-x-3 gap-y-1">
+                <time datetime={r.data.date.toISOString()}>{formatMonth(r.data.date)}</time>
+                <StatusTag status={r.data.status} />
+              </p>
+              <h3 class="mt-2 font-serif text-[1.35rem] leading-snug">
+                <a class="link" href={url(entryPath('research', r.id))}>{r.data.title}</a>
+              </h3>
+              <p class="mt-1 text-[0.93rem]">
+                {r.data.authors.map((a, i) => (
+                  <>{i > 0 && ', '}<span class:list={[a.me && 'font-medium']}>{a.name}</span></>
+                ))}
+                {r.data.venue && <span class="text-muted"> · {r.data.venue}{r.data.identifier && ` (${r.data.identifier})`}</span>}
+              </p>
+              <p class="mt-3 text-muted text-[0.97rem] max-w-[40rem]">{r.data.summary}</p>
+              <p class="mt-3 flex flex-wrap gap-x-4 text-[0.88rem]">
+                {r.data.links.paper && <a class="link" href={r.data.links.paper}>Paper</a>}
+                {r.data.links.code && <a class="link" href={r.data.links.code}>Code</a>}
+                {r.data.links.data && <a class="link" href={r.data.links.data}>Data</a>}
+                {r.data.bibtex && <a class="link" href={url(entryPath('research', r.id)) + '#cite'}>BibTeX</a>}
+              </p>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </Section>
+
+    {ongoing.length > 0 && (
+      <Section title="Ongoing" id="ongoing" note="No results until there are results.">
+        <ul class="rows -mt-4">
+          {ongoing.map((r) => (
+            <li class="py-5">
+              <p class="meta flex items-center gap-3"><StatusTag status={r.data.status} /> updated {formatDate(r.data.updated ?? r.data.date)}</p>
+              <h3 class="mt-2 font-serif text-[1.25rem] leading-snug"><a class="link" href={url(entryPath('research', r.id))}>{r.data.title}</a></h3>
+              <p class="mt-2 text-[0.97rem] max-w-[40rem]"><span class="text-muted">Question: </span>{r.data.question}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )}
+
+    {questions.length > 0 && (
+      <Section title="Research questions" id="questions">
+        <ul class="space-y-3">
+          {questions.map((n) => (
+            <li><a class="link font-serif text-[1.15rem]" href={url(entryPath('notes', n.id))}>{n.data.title}</a>
+              <span class="meta ml-2">{labels.maturity[n.data.maturity].toLowerCase()}</span></li>
+          ))}
+        </ul>
+      </Section>
+    )}
+
+    {experiments.length > 0 && (
+      <Section title="Experimental notes" id="experiments">
+        <ul class="space-y-3">
+          {experiments.map((n) => (
+            <li><a class="link font-serif text-[1.15rem]" href={url(entryPath('notes', n.id))}>{n.data.title}</a>
+              {n.data.description && <p class="text-muted text-[0.93rem]">{n.data.description}</p>}</li>
+          ))}
+        </ul>
+      </Section>
+    )}
+
+    <Section title="Collaborations" id="collaborations">
+      <p class="max-w-[38rem]">
+        I haven’t listed any collaborations yet. If you work on reasoning monitorability, multilingual safety
+        evaluation or agent security and want to compare notes, <a class="link" href={`mailto:${site.email}`}>email me</a>.
+      </p>
+    </Section>
+  </div>
+</BaseLayout>

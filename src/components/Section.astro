@@ -1,0 +1,17 @@
+---
+// A section whose label hangs in the left margin on wide screens.
+interface Props {
+  title: string;
+  id?: string;
+  note?: string;
+  class?: string;
+}
+const { title, id, note, class: className } = Astro.props;
+---
+<section class:list={['sect', className]} id={id} aria-labelledby={id ? `${id}-h` : undefined}>
+  <div>
+    <h2 id={id ? `${id}-h` : undefined} class="kicker">{title}</h2>
+    {note && <p class="meta mt-1">{note}</p>}
+  </div>
+  <div class="min-w-0"><slot /></div>
+</section>

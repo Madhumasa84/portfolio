@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { pages } from '../../config/pages';
+import { site } from '../../config/site';
+import { url } from '../../lib/url';
+import { formatDate, year } from '../../lib/dates';
+import { writingItems, labels } from '../../lib/content';
+
+const items = await writingItems();
+const kindOf = (i: (typeof items)[number]) => [i.category, i.platform === 'medium' && 'medium', i.lang === 'ta' && 'tamil'].filter(Boolean).join(' ');
+const counts = new Map<string, number>();
+items.forEach((i) => kindOf(i).split(' ').filter(Boolean).forEach((k) => counts.set(k, (counts.get(k) ?? 0) + 1)));
+const optionLabel = (k: string) => (k === 'medium' ? 'On Medium' : k === 'tamil' ? 'தமிழ் · Tamil' : labels.writingCategory[k as keyof typeof labels.writingCategory] ?? k);
+const options = [...counts].map(([value, count]) => ({ value, label: optionLabel(value), count }));
+const years = [...new Set(items.map((i) => year(i.date)))];
+const meta = pages['/writing/'];
+---
+<BaseLayout title={meta.title} description={meta.description}>
+  <PageHeader title="Writing">
+    <p>
+      Longer pieces: technical deep dives, paper explanations, research reflections and the occasional essay —
+      some in Tamil. Shorter, unfinished thinking lives in <a class="link" href={url('/notes/')}>notes</a>.
+    </p>
+  </PageHeader>
+
+  {items.length === 0 ? (
+    <div class="sect">
+      <p class="kicker">Archive</p>
+      <div class="max-w-[38rem] space-y-3">
+        <p>Nothing published here yet.</p>
+        <p class="text-muted text-[0.95rem]">
+          When there is, it will appear here and in the <a class="link" href={url('/rss.xml')}>RSS feed</a>.
+          {site.profiles.medium && <> Posts on <a class="link" href={site.profiles.medium}>Medium</a> are listed here too.</>}
+        </p>
+      </div>
+    </div>
+  ) : (
+    <>
+      {options.length > 1 && <div class="mb-8"><FilterBar param="topic" label="Filter writing by kind" options={options} list="#writing-list" /></div>}
+      <div id="writing-list" class="space-y-12">
+        {years.map((y) => (
+          <section class="sect" data-filter-group aria-labelledby={`y${y}`}>
+            <h2 id={`y${y}`} class="kicker">{y}</h2>
+            <ol class="rows -mt-4">
+              {items.filter((i) => year(i.date) === y).map((i) => (
+                <li class="py-4" data-filter-values={kindOf(i)} lang={i.lang}>
+                  <p class="meta">
+                    <time datetime={i.date.toISOString()}>{formatDate(i.date)}</time>
+                    {i.category && ` · ${labels.writingCategory[i.category as keyof typeof labels.writingCategory]}`}
+                    {i.platform === 'medium' && ' · On Medium'}
+                    {i.readingMinutes && ` · ${i.readingMinutes} min`}
+                    {i.draft && <span class="tag tag-accent ml-2">draft · dev only</span>}
+                  </p>
+                  <h3 class="mt-1 font-serif text-[1.3rem] leading-snug">
+                    <a class="link" href={i.external ? i.href : url(i.href)}>{i.title}</a>
+                    {i.external && <span class="text-muted text-[0.75em] ml-1" aria-hidden="true">↗</span>}
+                  </h3>
+                  <p class="mt-1 text-muted text-[0.96rem] max-w-[40rem]">{i.excerpt}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </>
+  )}
+</BaseLayout>

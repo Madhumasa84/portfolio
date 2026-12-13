@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { PROJECT_CATEGORIES } from '../../config/taxonomy';
+import { pages } from '../../config/pages';
+import { url } from '../../lib/url';
+import { year } from '../../lib/dates';
+import { projectEntries, entryPath, labels } from '../../lib/content';
+
+const projects = await projectEntries();
+const slug = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
+const options = PROJECT_CATEGORIES.map((c) => ({ value: slug(c), label: c, count: projects.filter((p) => p.data.categories.includes(c)).length })).filter((o) => o.count > 0);
+const meta = pages['/projects/'];
+---
+<BaseLayout title={meta.title} description={meta.description}>
+  <PageHeader title="Projects">
+    <p>
+      Things I’ve built to understand a problem properly. Each one has a write-up with the approach, the
+      results I could verify, and the limitations I know about.
+    </p>
+  </PageHeader>
+
+  {options.length > 1 && <div class="mb-6"><FilterBar param="category" label="Filter projects by category" options={options} list="#project-list" /></div>}
+
+  <ol id="project-list" class="rows border-y border-line">
+    {projects.map((p) => (
+      <li data-filter-values={p.data.categories.map(slug).join(' ')} class="py-6 grid gap-2 md:grid-cols-[9.5rem_minmax(0,1fr)_14rem] md:gap-8">
+        <div class="meta md:pt-1.5 space-y-0.5">
+          <p>{p.data.started ? year(p.data.started) : ''}{p.data.started && ' · '}{labels.projectStatus[p.data.status]}</p>
+        </div>
+        <div>
+          <h2 class="font-serif text-[1.5rem] leading-tight"><a class="link" href={url(entryPath('projects', p.id))}>{p.data.title}</a></h2>
+          <p class="mt-1.5 text-muted text-[0.98rem] max-w-[36rem]">{p.data.tagline}</p>
+        </div>
+        <div class="md:pt-1.5 space-y-2">
+          <p class="flex flex-wrap gap-1.5">{p.data.categories.map((c) => <span class="tag tag-accent">{c}</span>)}</p>
+          <p class="meta">{p.data.stack.slice(0, 4).join(' · ')}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+// A vertical flow diagram for MDX. Each step is a string; an array is a set of parallel steps.
+// Rendered as an ordered list, so it reads correctly with a screen reader and in both themes.
+interface Props {
+  steps: (string | string[])[];
+  caption?: string;
+}
+const { steps, caption } = Astro.props;
+---
+<figure class="not-prose my-8">
+  <ol class="relative grid gap-0 max-w-[34rem]" aria-label={caption ?? 'Diagram'}>
+    {steps.map((step, i) => (
+      <li class="relative">
+        {Array.isArray(step) ? (
+          <ul class="grid gap-2" style={`grid-template-columns: repeat(${step.length}, minmax(0, 1fr))`}>
+            {step.map((s) => (
+              <li class="border border-line bg-paper px-3 py-2 text-[0.84rem] leading-snug">{s}</li>
+            ))}
+          </ul>
+        ) : (
+          <div class="border border-line bg-paper px-3 py-2 text-[0.88rem] leading-snug">
+            {step}
+          </div>
+        )}
+        {i < steps.length - 1 && (
+          <div class="h-5 ml-6 border-l border-dashed border-muted/60" aria-hidden="true"></div>
+        )}
+      </li>
+    ))}
+  </ol>
+  {caption && <figcaption class="meta mt-3">{caption}</figcaption>}
+</figure>

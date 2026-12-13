@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import Maturity from '../../components/Maturity.astro';
+import { pages } from '../../config/pages';
+import { url } from '../../lib/url';
+import { formatDate } from '../../lib/dates';
+import { noteEntries, entryPath, backlinks, labels } from '../../lib/content';
+
+const notes = await noteEntries();
+const links = await backlinks();
+const used = [...new Set(notes.map((n) => n.data.category))];
+const options = used.map((c) => ({ value: c, label: labels.noteCategory[c], count: notes.filter((n) => n.data.category === c).length }));
+const meta = pages['/notes/'];
+---
+<BaseLayout title={meta.title} description={meta.description}>
+  <PageHeader title="Notes">
+    <p>
+      Unfinished thinking: questions, small experiments and things worth writing down before they’re
+      polished. Notes change as I learn more, and link to each other.
+    </p>
+    <p class="mt-3 meta flex flex-wrap gap-x-5 gap-y-1">
+      <Maturity maturity="seedling" /><span>a first thought</span>
+      <Maturity maturity="growing" /><span>being worked on</span>
+      <Maturity maturity="evergreen" /><span>reasonably settled</span>
+    </p>
+  </PageHeader>
+
+  {notes.length === 0 ? (
+    <p class="text-muted">No notes yet.</p>
+  ) : (
+    <>
+      {options.length > 1 && <div class="mb-6"><FilterBar param="category" label="Filter notes by category" options={options} list="#notes-list" /></div>}
+      <ol id="notes-list" class="rows border-y border-line">
+        {notes.map((n) => {
+          const count = links.get(entryPath('notes', n.id))?.length ?? 0;
+          return (
+            <li data-filter-values={n.data.category} class="py-5 grid gap-1 md:grid-cols-[9.5rem_minmax(0,1fr)_9rem] md:gap-8" lang={n.data.lang}>
+              <p class="meta md:pt-1">{labels.noteCategory[n.data.category]}</p>
+              <div>
+                <h2 class="font-serif text-[1.3rem] leading-snug"><a class="link" href={url(entryPath('notes', n.id))}>{n.data.title}</a></h2>
+                {n.data.description && <p class="mt-1 text-muted text-[0.95rem]">{n.data.description}</p>}
+              </div>
+              <div class="md:pt-1 md:text-right space-y-0.5">
+                <Maturity maturity={n.data.maturity} />
+                <p class="meta">{formatDate(n.data.updated ?? n.data.created)}{count > 0 && ` · ${count} link${count === 1 ? '' : 's'} in`}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  )}
+</BaseLayout>

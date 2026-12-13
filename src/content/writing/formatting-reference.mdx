@@ -1,0 +1,65 @@
+---
+title: Formatting reference
+description: Every element a native article can use. Marked draft, so it appears only in development and never in a production build.
+date: 2026-12-13
+category: engineering
+tags: [meta]
+draft: true
+---
+
+import Pipeline from '../../components/Pipeline.astro';
+
+This file shows what a native article supports. Copy it to a new file and set `draft: false` to publish.
+
+## Text
+
+Paragraphs, *emphasis*, **strong**, `inline code`, [internal links](/research/) and
+[external links](https://arxiv.org/abs/2608.15392). Wiki links work too: [[character-trigrams-for-tamil]].
+
+> A block quote, for when someone else said it better.
+
+## Mathematics
+
+Inline: the Jaccard similarity of two trigram sets is $J(A, B) = \frac{|A \cap B|}{|A \cup B|}$.
+
+Display:
+
+$$
+\hat{p} = \frac{x}{n}, \qquad \text{Wilson interval: } \frac{\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}
+$$
+
+## Code
+
+```python
+def trigrams(text: str) -> set[str]:
+    padded = f"  {text} "
+    return {padded[i : i + 3] for i in range(len(padded) - 2)}
+```
+
+```bash
+npm run dev
+```
+
+## Tables
+
+| Condition       | Attack success |
+| --------------- | -------------- |
+| Reasoning off   | 7/24           |
+| Reasoning on    | 4/23           |
+
+## Footnotes and citations
+
+Claims can carry a footnote.[^1] Citations use the same mechanism.[^2]
+
+[^1]: A footnote.
+[^2]: Madhusudhanan G. *Visible Reasoning and Indirect Prompt-Injection Monitorability Across English, Tamil, and Tanglish.* arXiv:2608.15392, 2026.
+
+## Diagrams
+
+<Pipeline caption="A diagram component for linear flows." steps={['Input', ['Check A', 'Check B'], 'Decision']} />
+
+## Tamil
+
+<p lang="ta">எல்லையின்மை என்பது எல்லை இல்லாத நிலை.</p>
+
+A whole article in Tamil sets `lang: ta` in its frontmatter.

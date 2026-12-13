@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { pages } from '../config/pages';
+import { url } from '../lib/url';
+import { formatDate, isoDate } from '../lib/dates';
+
+const now = (await getCollection('now'))[0];
+const { Content } = await render(now);
+const meta = pages['/now/'];
+---
+<BaseLayout title={meta.title} description={meta.description}>
+  <PageHeader title="Now" kicker={`Updated ${formatDate(now.data.updated)}`}>
+    <p>What I’m focused on at the moment. This is a <a class="link" href="https://nownownow.com/about">now page</a>; if it’s months out of date, nudge me.</p>
+  </PageHeader>
+
+  <div class="grid gap-14 lg:grid-cols-[minmax(0,40rem)_1fr] lg:gap-16">
+    <div class="prose !max-w-none [&_h2]:!mt-10 [&_h2:first-child]:!mt-0"><Content /></div>
+    {now.data.exploring.length > 0 && (
+      <aside aria-labelledby="exploring-h">
+        <h2 id="exploring-h" class="kicker">Currently exploring</h2>
+        <ul class="mt-3 space-y-4">
+          {now.data.exploring.map((e) => (
+            <li class="border-l border-line pl-4">
+              <p class="font-serif text-[1.08rem]">{e.href ? <a class="link" href={url(e.href)}>{e.topic}</a> : e.topic}</p>
+              {e.note && <p class="text-muted text-[0.9rem]">{e.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+  <p class="mt-16 meta">Last updated <time datetime={isoDate(now.data.updated)}>{formatDate(now.data.updated)}</time>.</p>
+</BaseLayout>

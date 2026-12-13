@@ -1,0 +1,88 @@
+# Open-source contributions. The build refreshes merged-PR lists and counts from GitHub;
+# `recorded` is the fallback when GitHub can't be reached. Highlights carry the technical context.
+- id: prismor
+  name: Prismor
+  repo: PrismorSec/prismor
+  area: AI agent security and runtime enforcement
+  context: >-
+    Prismor enforces security policy on what AI agents do at runtime. Most of my work there is on the edges
+    of that enforcement — shell constructs that slipped past policy, an approval path that could lose a
+    redaction, and limits on how fast a single identity can act.
+  order: 1
+  recorded: { merged: 15, asOf: 2026-12-13 }
+  highlights:
+    - number: 613
+      title: Prevent remote-payload exemption for local SSH substitutions and options
+      type: fix
+      merged: 2026-10-10
+      context: >-
+        Quoted `ssh` arguments were exempted as remote payloads, but the local shell expands `$(…)` and
+        backticks inside double quotes before `ssh` runs — so protected local operations slipped through in
+        enforce mode.
+    - number: 588
+      title: Account for command substitutions in unquoted heredocs
+      type: fix
+      merged: 2026-10-07
+      context: >-
+        An unquoted heredoc expands `$(…)` before the command sees it; the shell-context analysis now treats
+        those substitutions as executed.
+    - number: 668
+      title: Preserve required redaction when polling approval status
+      type: fix
+      merged: 2026-10-20
+      context: >-
+        After a transient status-fetch failure, approval polling could drop a human's "approve with
+        redaction" condition and fall back to full arguments, letting the gateway forward sensitive values.
+    - number: 851
+      title: Per-identity sliding-window rate limiting
+      type: feature
+      merged: 2026-11-05
+      context: >-
+        A runaway agent could issue tool calls faster than cost enforcement reacts. Adds an atomic,
+        cross-process, SQLite-backed sliding-window admission check per identity before execution.
+
+- id: llm-d-router
+  name: llm-d-router
+  repo: llm-d/llm-d-router
+  area: LLM inference routing
+  context: >-
+    llm-d-router decides which model server handles each inference request. My changes are in request parsing
+    and the estimates the router uses to place requests.
+  order: 2
+  recorded: { merged: 6, asOf: 2026-12-13 }
+  highlights:
+    - number: 3262
+      title: Accept text prompts in SGLang /generate requests
+      type: feature
+      merged: 2026-10-08
+      context: >-
+        SGLang's `/generate` takes prompt text or pre-tokenized `input_ids`, but the parser rejected
+        text-only bodies with a 400. Text prompts now flow through routing and prefix-cache scoring.
+    - number: 3315
+      title: Read tools and reasoning effort when estimating output length
+      type: fix
+      merged: 2026-10-13
+      context: >-
+        Output-length estimation read tool and thinking signals only from chat-completions bodies, so
+        `/v1/responses` requests with tools or reasoning were classed as unknown and counted at average length.
+    - number: 2657
+      title: Support vLLM's Rust renderer for the tokenizer sidecar
+      type: feature
+      merged: 2026-09-11
+      context: >-
+        A `router.tokenizer.flavor` Helm option to run vLLM's standalone Rust renderer for the tokenizer
+        sidecar instead of the Python one.
+
+- id: opentelemetry-collector-contrib
+  name: OpenTelemetry Collector Contrib
+  repo: open-telemetry/opentelemetry-collector-contrib
+  area: Observability
+  context: A small documentation fix.
+  order: 3
+  recorded: { merged: 1, asOf: 2026-12-13 }
+  highlights:
+    - number: 48709
+      title: "[receiver/redis] Add link to documentation.md for metrics details"
+      type: docs
+      merged: 2026-07-21
+      context: Linked the Redis receiver README to its metrics reference.

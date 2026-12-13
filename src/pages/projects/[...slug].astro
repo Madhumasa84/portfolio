@@ -1,0 +1,66 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../lib/url';
+import { formatMonth } from '../../lib/dates';
+import { projectEntries, entryPath, backlinks, labels } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await projectEntries()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const linkedFrom = (await backlinks()).get(entryPath('projects', entry.id)) ?? [];
+const sections = headings.filter((h) => h.depth === 2);
+const linkRows = [
+  d.links.code && { label: 'Source', href: d.links.code, text: d.links.code.replace('https://github.com/', '') },
+  d.links.package && { label: 'Package', href: d.links.package, text: d.links.package.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '') },
+  d.links.demo && { label: 'Demo', href: d.links.demo, text: 'Live demo' },
+  d.links.docs && { label: 'Docs', href: d.links.docs, text: 'Documentation' },
+].filter(Boolean) as { label: string; href: string; text: string }[];
+---
+<BaseLayout title={d.title} description={d.tagline} type="article" published={d.started} modified={d.updated} lang={d.lang}>
+  <article>
+    <header class="max-w-[46rem]">
+      <p class="kicker"><a class="hover:text-ink" href={url('/projects/')}>Projects</a></p>
+      <h1 class="mt-3 font-serif text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.05] tracking-[-0.02em]">{d.title}</h1>
+      <p class="mt-4 text-[1.15rem] leading-relaxed text-muted">{d.tagline}</p>
+    </header>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,40rem)_16rem] lg:justify-between">
+      <div class="prose"><Content /></div>
+
+      <aside class="lg:sticky lg:top-8 self-start space-y-8 text-[0.9rem] lg:order-last -order-1" aria-label="Project details">
+        <dl class="grid grid-cols-2 lg:grid-cols-1 gap-4 border-y border-line py-4">
+          <div><dt class="kicker">Status</dt><dd class="mt-1">{labels.projectStatus[d.status]}</dd></div>
+          {d.started && <div><dt class="kicker">Started</dt><dd class="mt-1 meta !text-ink">{formatMonth(d.started)}</dd></div>}
+          <div><dt class="kicker">Area</dt><dd class="mt-1 flex flex-wrap gap-1.5">{d.categories.map((c) => <span class="tag tag-accent">{c}</span>)}</dd></div>
+          {d.license && <div><dt class="kicker">License</dt><dd class="mt-1 meta !text-ink">{d.license}</dd></div>}
+          {d.stack.length > 0 && <div class="col-span-2 lg:col-span-1"><dt class="kicker">Stack</dt><dd class="mt-1">{d.stack.join(', ')}</dd></div>}
+          {linkRows.map((l) => (
+            <div class="col-span-2 lg:col-span-1"><dt class="kicker">{l.label}</dt><dd class="mt-1 break-all"><a class="link" href={l.href}>{l.text}</a></dd></div>
+          ))}
+        </dl>
+        {sections.length > 3 && (
+          <nav aria-label="On this page" class="hidden lg:block">
+            <p class="kicker">On this page</p>
+            <ul class="mt-2 space-y-1.5">
+              {sections.map((h) => <li><a class="text-muted hover:text-ink" href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ul>
+          </nav>
+        )}
+        {linkedFrom.length > 0 && (
+          <div>
+            <p class="kicker">Linked from</p>
+            <ul class="mt-2 space-y-1.5">
+              {linkedFrom.map((l) => <li><a class="link" href={url(l.href)}>{l.title}</a></li>)}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

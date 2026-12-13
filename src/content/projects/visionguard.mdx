@@ -1,0 +1,79 @@
+---
+title: VisionGuard
+tagline: CPU-based human fall detection from pose landmarks and a small temporal neural network.
+categories: [Machine Learning]
+status: maintained
+started: 2026-10-22
+updated: 2026-10-28
+stack: [Python, PyTorch, MediaPipe, ONNX Runtime, Gradio]
+license: MIT
+links:
+  code: https://github.com/Madhumasa84/VisionGuard
+featured: true
+order: 2
+---
+
+import Pipeline from '../../components/Pipeline.astro';
+
+{/* Why I built it — add this in your own words. */}
+
+## The problem
+
+Detect falls in recorded video on an ordinary CPU, without a hosted inference API — and be honest about when
+the system cannot tell. VisionGuard is research software, **not a medical device**: it can miss falls and
+raises frequent false alerts.
+
+## Technical approach
+
+MediaPipe extracts 33 pose landmarks per frame, which are mapped to the 17-point COCO skeleton and
+normalised. A 66,274-parameter temporal CNN classifies 30-frame windows (5-frame stride), running on ONNX
+Runtime by default with a PyTorch CPU backend for comparison.
+
+## Architecture
+
+<Pipeline
+  caption="From a video clip to a reviewable result."
+  steps={[
+    'Video upload or recorded webcam clip',
+    'MediaPipe pose extraction · 33 landmarks',
+    'COCO-17 mapping and skeleton normalisation',
+    '30-frame windows · 5-frame stride',
+    'TemporalCNN · ONNX Runtime or PyTorch CPU',
+    'Temperature-scaled fall probabilities',
+    'Tracking-quality gate and K-window confirmation',
+    'Evidence summary, playback and probability timeline',
+  ]}
+/>
+
+## Engineering decisions
+
+- **Require agreement over time.** A fall is only flagged after *K* consecutive positive windows (default
+  *K* = 2), which trades a little delay for fewer one-window false alarms.
+- **Refuse to guess when tracking is poor.** Windows with mean pose visibility under 50% cannot contribute
+  to confirmation; low visibility across a clip produces an *uncertain* result even if the classifier is
+  confident.
+- **Calibrated probabilities.** Temperature scaling keeps the reported probability meaningful.
+- **Evaluate on unseen people.** Results come from leave-one-subject-out validation, not random splits.
+
+## Verified results
+
+GMDCSA-24: 160 staged recordings from four adult participants, four-fold leave-one-subject-out.
+
+| TemporalCNN                         | Value            |
+| ----------------------------------- | ---------------- |
+| Mean window F1 (held-out subjects)  | 0.757 ± 0.118    |
+| Mean AUROC                          | 0.882            |
+| False alarms per hour, raw          | 119.7            |
+| False alarms per hour, *K* = 2      | 95.0             |
+| Pooled event recall, *K* = 2        | 71/77 (92.2%)    |
+
+The repository has 51 automated tests, including ONNX/PyTorch parity and low-visibility rejection.
+
+## Limitations
+
+Ninety-five false alarms an hour is far too many for real use. Four staged adult participants say nothing
+about everyday falls, older adults or clinical populations. These results predate the demo's
+tracking-quality safeguard and were not regenerated. Pose-based inference does not anonymise the uploaded
+video.
+
+{/* What I learned and what comes next — add these in your own words. */}

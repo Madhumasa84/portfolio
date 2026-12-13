@@ -1,0 +1,92 @@
+---
+import Icon from './Icon.astro';
+import { site, nav } from '../config/site';
+import { url } from '../lib/url';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+<header data-site-header class="border-b border-line">
+  <div class="max-w-[68rem] mx-auto px-5 sm:px-8 h-16 flex items-center gap-6">
+    <a href={url('/')} class="font-serif text-[1.15rem] tracking-[-0.01em] whitespace-nowrap hover:text-accent transition-colors" aria-current={path === '/' ? 'page' : undefined}>
+      {site.name}
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block ml-auto">
+      <ul class="flex items-center gap-6 text-[0.9rem]">
+        {nav.map((item) => (
+          <li>
+            <a
+              href={url(item.href)}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class="text-muted hover:text-ink transition-colors aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:underline-offset-[0.35em] aria-[current=page]:decoration-1"
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1 ml-auto lg:ml-2">
+      <button type="button" data-search-open class="group inline-flex items-center gap-2 h-9 px-2 text-muted hover:text-ink transition-colors" aria-label="Search (press / or Ctrl K)">
+        <Icon name="search" />
+        <kbd class="hidden sm:inline meta border border-line rounded-[2px] px-1 leading-5 group-hover:text-ink">/</kbd>
+      </button>
+      <button type="button" data-theme-toggle class="inline-flex items-center justify-center size-9 text-muted hover:text-ink transition-colors" aria-label="Switch to dark theme">
+        <Icon name="moon" class="dark:hidden" />
+        <Icon name="sun" class="hidden dark:block" />
+      </button>
+
+      <details class="lg:hidden relative" data-mobile-menu>
+        <summary class="list-none [&::-webkit-details-marker]:hidden inline-flex items-center justify-center size-9 text-muted hover:text-ink cursor-pointer" aria-label="Menu">
+          <Icon name="menu" size={18} />
+        </summary>
+        <nav aria-label="Main" class="absolute right-0 top-11 z-50 w-56 bg-paper border border-line shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)]">
+          <ul class="py-2">
+            {nav.map((item) => (
+              <li>
+                <a
+                  href={url(item.href)}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  class="block px-4 py-2 text-[0.95rem] text-muted hover:text-ink hover:bg-wash aria-[current=page]:text-ink aria-[current=page]:font-medium"
+                >{item.label}</a>
+              </li>
+            ))}
+            <li class="border-t border-line mt-2 pt-2">
+              <a href={url('/now/')} class="block px-4 py-2 text-[0.95rem] text-muted hover:text-ink hover:bg-wash">Now</a>
+            </li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const label = () => toggle?.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  label();
+  toggle?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+    label();
+  });
+  // Follow the system setting until the visitor makes a choice.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch {}
+    if (!saved) { root.dataset.theme = e.matches ? 'dark' : 'light'; label(); }
+  });
+
+  const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+</script>

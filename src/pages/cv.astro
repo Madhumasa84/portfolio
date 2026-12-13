@@ -1,0 +1,79 @@
+---
+// A public-safe CV: no phone number, no private details. Print it to get a PDF.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { pages } from '../config/pages';
+import { site } from '../config/site';
+import { url } from '../lib/url';
+import { formatMonth } from '../lib/dates';
+import { researchEntries, projectEntries, entryPath } from '../lib/content';
+import { getContribution, prUrl } from '../lib/github';
+
+const research = (await researchEntries()).filter((r) => ['preprint', 'under-review', 'published'].includes(r.data.status));
+const projects = await projectEntries();
+const oss = await Promise.all((await getCollection('opensource')).sort((a, b) => a.data.order - b.data.order).slice(0, 2).map(getContribution));
+const skills = ['Python', 'SQL', 'PyTorch', 'NumPy', 'pandas', 'FAISS', 'FastAPI', 'ONNX Runtime', 'Docker', 'Git'];
+const home = new URL(url('/'), Astro.site).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const meta = pages['/cv/'];
+---
+<BaseLayout title={meta.title} description={meta.description} searchable={false}>
+  <article class="max-w-[46rem] text-[0.98rem] [&_h2]:font-mono [&_h2]:font-normal [&_h2]:text-[0.72rem] [&_h2]:uppercase [&_h2]:tracking-[0.08em] [&_h2]:text-muted [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:border-b [&_h2]:border-line [&_h2]:pb-1.5">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-[2.4rem] leading-tight">{site.name}</h1>
+        <p class="text-muted mt-1">{site.location}</p>
+      </div>
+      <button type="button" onclick="window.print()" class="no-print meta border border-line rounded-[2px] px-2.5 py-1 hover:text-ink">Print / save as PDF</button>
+    </header>
+    <p class="mt-3 text-[0.9rem] flex flex-wrap gap-x-4">
+      <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="link" href={site.profiles.github}>github.com/{site.github.username}</a>
+      <a class="link" href={url('/')}>{home}</a>
+      {site.cv.pdf && <a class="link no-print" href={url(site.cv.pdf)}>PDF</a>}
+    </p>
+
+    <h2>Education</h2>
+    <div class="flex flex-wrap justify-between gap-x-6">
+      <p><span class="font-medium">Vellore Institute of Technology, Vellore</span><br /><span class="text-muted">Integrated M.Tech in Computer Science and Engineering (Data Science)</span></p>
+      <p class="meta">Expected 2028</p>
+    </div>
+
+    <h2>Research</h2>
+    {research.map((r) => (
+      <div class="mb-4">
+        <div class="flex flex-wrap justify-between gap-x-6">
+          <p class="font-medium max-w-[36rem]"><a class="link" href={url(entryPath('research', r.id))}>{r.data.title}</a></p>
+          <p class="meta">{formatMonth(r.data.date)}</p>
+        </div>
+        <p class="text-muted text-[0.92rem]">First author · {r.data.venue} ({r.data.identifier}) · not peer reviewed</p>
+      </div>
+    ))}
+
+    <h2>Open source</h2>
+    {oss.map((c) => (
+      <div class="mb-4">
+        <div class="flex flex-wrap justify-between gap-x-6">
+          <p><span class="font-medium">{c.entry.data.name}</span> <span class="text-muted">— {c.entry.data.area}</span></p>
+          <p class="meta">{c.merged} merged pull requests</p>
+        </div>
+        <ul class="mt-1 list-disc pl-5 text-[0.92rem] space-y-0.5 marker:text-muted">
+          {c.entry.data.highlights.map((h) => <li>{h.title} <a class="meta link-accent" href={prUrl(c.entry.data.repo, h.number)}>#{h.number}</a></li>)}
+        </ul>
+      </div>
+    ))}
+
+    <h2>Projects</h2>
+    {projects.map((p) => (
+      <div class="mb-3">
+        <div class="flex flex-wrap justify-between gap-x-6">
+          <p class="font-medium"><a class="link" href={url(entryPath('projects', p.id))}>{p.data.title}</a></p>
+          <p class="meta">{p.data.stack.slice(0, 3).join(', ')}</p>
+        </div>
+        <p class="text-muted text-[0.92rem]">{p.data.tagline}</p>
+      </div>
+    ))}
+
+    <h2>Technical skills</h2>
+    <p>{skills.join(', ')}</p>
+  </article>
+</BaseLayout>

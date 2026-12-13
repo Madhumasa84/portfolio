@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import WorkRow from '../components/WorkRow.astro';
+import { site } from '../config/site';
+import { pages } from '../config/pages';
+import { url } from '../lib/url';
+import { formatDate, formatMonth } from '../lib/dates';
+import { researchEntries, projectEntries, writingItems, entryPath, labels } from '../lib/content';
+import { getContribution } from '../lib/github';
+import { personLd } from '../lib/schema';
+
+const now = (await getCollection('now'))[0];
+const research = (await researchEntries()).filter((r) => r.data.featured);
+const projects = (await projectEntries()).filter((p) => p.data.featured);
+const oss = (await getCollection('opensource')).sort((a, b) => a.data.order - b.data.order).slice(0, 2);
+const contributions = await Promise.all(oss.map(getContribution));
+const writing = (await writingItems()).slice(0, 5);
+
+const contact = [
+  { href: site.profiles.github, label: 'GitHub' },
+  { href: site.profiles.x, label: 'X' },
+  ...(site.profiles.medium ? [{ href: site.profiles.medium, label: 'Medium' }] : []),
+  { href: site.profiles.huggingface, label: 'Hugging Face' },
+  { href: site.profiles.linkedin, label: 'LinkedIn' },
+  { href: `mailto:${site.email}`, label: 'Email' },
+  { href: url(site.cv.page), label: 'CV' },
+];
+---
+<BaseLayout title={pages['/'].title} description={pages['/'].description} jsonLd={personLd()}>
+  <div class="max-w-[46rem]">
+    <h1 class="font-serif text-[clamp(2rem,8.6vw,4.6rem)] leading-[1.02] tracking-[-0.025em] font-[450]">
+      {site.name}.
+    </h1>
+    <p class="mt-4 font-serif italic text-[clamp(1.2rem,2.6vw,1.55rem)] text-muted leading-snug">
+      {site.motto}
+    </p>
+    <p class="mt-3 meta !text-[0.82rem]">
+      <span lang="ta" class="font-tamil-serif text-accent text-[1rem] tracking-normal" title={`${site.signature.translit} — ${site.signature.meaning}`}>{site.signature.ta}</span>
+      <span aria-hidden="true" class="mx-1.5">·</span>{site.tagline.toLowerCase().replace(/\.$/, '')}
+    </p>
+
+    <p class="mt-10 text-[1.15rem] leading-[1.7] max-w-[38rem]">
+      I’m a student, researcher and engineer from Vellore, Tamil Nadu. I want to understand how intelligent
+      systems reason, where they fail, and what it takes to make them more reliable. Most of my time goes into
+      research, building systems, contributing to open source, and chasing questions I don’t have answers to yet.
+    </p>
+
+    <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-[0.92rem]" aria-label="Elsewhere">
+      {contact.map((c) => (
+        <li><a class:list={['link', c.label === 'CV' && 'text-muted']} href={c.href} rel={c.href.startsWith('http') ? 'me noopener' : undefined}>{c.label}</a></li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="mt-20 space-y-16">
+    {now && now.data.exploring.length > 0 && (
+      <Section title="Currently exploring" id="exploring" note={`Updated ${formatDate(now.data.updated)}`}>
+        <ul class="grid gap-x-10 gap-y-6 md:grid-cols-2">
+          {now.data.exploring.map((item) => (
+            <li class="border-l border-line pl-4">
+              <p class="font-serif text-[1.15rem] leading-snug">
+                {item.href ? <a class="link" href={url(item.href)}>{item.topic}</a> : item.topic}
+              </p>
+              {item.note && <p class="text-muted text-[0.93rem] mt-1">{item.note}</p>}
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 text-[0.9rem]"><a class="link text-muted" href={url('/now/')}>More on what I’m doing now →</a></p>
+      </Section>
+    )}
+
+    <Section title="Selected work" id="work">
+      <ul class="rows -mt-4">
+        {research.map((r) => (
+          <WorkRow
+            href={url(entryPath('research', r.id))}
+            label={`${labels.researchStatus[r.data.status]} · ${formatMonth(r.data.date)}`}
+            title={r.data.title}
+            description={r.data.status === 'preprint' ? 'First-author preprint on arXiv. A small, preregistered case study — not peer reviewed.' : r.data.summary}
+          />
+        ))}
+        {projects.map((p) => (
+          <WorkRow href={url(entryPath('projects', p.id))} label={`Project · ${p.data.categories[0]}`} title={p.data.title} description={p.data.tagline} />
+        ))}
+        {contributions.map((c) => (
+          <WorkRow
+            href={url('/open-source/') + `#${c.entry.id}`}
+            label={`Open source · ${c.merged} merged`}
+            title={c.entry.data.name}
+            description={c.entry.data.area}
+          />
+        ))}
+      </ul>
+    </Section>
+
+    {writing.length > 0 && (
+      <Section title="Recent writing" id="writing">
+        <ul class="rows -mt-4">
+          {writing.map((w) => (
+            <WorkRow
+              href={w.external ? w.href : url(w.href)}
+              external={w.external}
+              lang={w.lang}
+              label={formatDate(w.date)}
+              title={w.title}
+              description={w.excerpt}
+            >
+              <p class="meta mt-1.5">
+                {w.draft && <span class="tag tag-accent mr-2">draft · dev only</span>}
+                {w.category && labels.writingCategory[w.category as keyof typeof labels.writingCategory]}
+                {w.platform === 'medium' && 'On Medium'}
+                {w.readingMinutes && ` · ${w.readingMinutes} min read`}
+              </p>
+            </WorkRow>
+          ))}
+        </ul>
+        <p class="mt-4 text-[0.9rem]"><a class="link text-muted" href={url('/writing/')}>All writing →</a></p>
+      </Section>
+    )}
+  </div>
+
+  <aside class="mt-24 max-w-[38rem]" aria-label="A note">
+    <p class="font-serif italic text-[1.35rem] leading-snug">
+      There’s always something new to learn, something worth questioning, and something waiting to be built.
+    </p>
+    <p class="meta mt-3">— M.G.</p>
+  </aside>
+</BaseLayout>

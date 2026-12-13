@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { pages } from '../config/pages';
+import { formatDate, isoDate } from '../lib/dates';
+
+const entries = (await getCollection('changelog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const meta = pages['/changelog/'];
+---
+<BaseLayout title={meta.title} description={meta.description}>
+  <PageHeader title="Changelog" kicker="How this site has changed" />
+  <ol class="rows border-y border-line max-w-[44rem]">
+    {entries.map((e) => (
+      <li class="py-3 grid gap-1 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+        <time class="meta sm:pt-0.5" datetime={isoDate(e.data.date)}>{formatDate(e.data.date)}</time>
+        <p>{e.data.summary}</p>
+      </li>
+    ))}
+  </ol>
+</BaseLayout>

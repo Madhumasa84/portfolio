@@ -1,0 +1,114 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import { pages } from '../config/pages';
+import { site } from '../config/site';
+import { url } from '../lib/url';
+import { getContribution } from '../lib/github';
+import { personLd } from '../lib/schema';
+
+const oss = Object.fromEntries(
+  await Promise.all((await getCollection('opensource')).map(async (e) => [e.id, (await getContribution(e)).merged] as const)),
+);
+
+// Where each interest actually stands. Keep this honest: "exploring" means no published work yet.
+const interests: { topic: string; stage: 'Preprint' | 'Built' | 'Contributing' | 'Active research' | 'Exploring'; detail: string; href?: string }[] = [
+  { topic: 'LLM reasoning monitorability', stage: 'Preprint', detail: 'First-author arXiv preprint, Aug 2026', href: '/research/visible-reasoning-ipi-monitorability/' },
+  { topic: 'Cross-model monitorability', stage: 'Active research', detail: 'Follow-up design in progress', href: '/research/cross-model-monitorability/' },
+  { topic: 'AI agent security', stage: 'Built', detail: `JEV Reflex; ${oss.prismor ?? 0} merged PRs to Prismor`, href: '/projects/jev-reflex/' },
+  { topic: 'AI infrastructure and inference', stage: 'Contributing', detail: `${oss['llm-d-router'] ?? 0} merged PRs to llm-d-router`, href: '/open-source/#llm-d-router' },
+  { topic: 'Tamil language technologies', stage: 'Built', detail: 'TamilLM dataset; Tamil and Tanglish evaluation in the preprint', href: '/projects/tamillm/' },
+  { topic: 'Multimodal reasoning faithfulness', stage: 'Exploring', detail: 'No published work yet' },
+  { topic: 'Mechanistic interpretability', stage: 'Exploring', detail: 'No published work yet' },
+  { topic: 'Small language models', stage: 'Exploring', detail: 'No published work yet' },
+  { topic: 'Robotics and embodied intelligence', stage: 'Exploring', detail: 'No published work yet' },
+];
+const meta = pages['/about/'];
+---
+<BaseLayout title={meta.title} description={meta.description} jsonLd={personLd()}>
+  <PageHeader title="About" />
+
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,40rem)_1fr] lg:gap-16">
+    <div class="prose !max-w-none">
+      <p>
+        I’m Madhusudhanan. I’m from Vellore, in Tamil Nadu, where I’m studying for an integrated M.Tech in Computer
+        Science and Engineering, specialising in data science, at VIT.
+      </p>
+      <p>
+        I’m interested in how intelligent systems reason, where they fail, and how to make them more reliable. In
+        practice that has meant working close to the places where models meet the real world: agents running
+        commands on someone’s machine, instructions hidden inside documents a model was only meant to read, and
+        reasoning traces that may or may not reflect what a model actually does.
+      </p>
+      <p>
+        Most of that has happened in the open. In 2026 I started <a href={url('/projects/tamillm/')}>TamilLM</a> in June,
+        began contributing to <a href={url('/open-source/#llm-d-router')}>llm-d-router</a> in July and
+        <a href={url('/open-source/#prismor')}>Prismor</a> in August, put out my
+        <a href={url('/research/visible-reasoning-ipi-monitorability/')}>first preprint</a> that August, and built
+        <a href={url('/projects/jev-reflex/')}>JEV Reflex</a> and <a href={url('/projects/visionguard/')}>VisionGuard</a>
+        that autumn.
+      </p>
+      <p>
+        Reliability matters most where a system acts on its own — and that is where AI is heading. I would rather
+        understand a failure precisely, and say what a result does <em>not</em> show, than overstate what works.
+      </p>
+      <p>
+        Tamil is part of who I am, and it shapes the work. Language technology is usually built English-first, with
+        Tamil arriving later as a translation. TamilLM, and the Tamil and Tanglish arms of the monitorability study,
+        start from Tamil instead.
+      </p>
+      <p>
+        In the long run I want to help build the research ecosystem in Tamil Nadu, so that careful work on questions
+        like these can be done from here.
+      </p>
+    </div>
+
+    <aside class="space-y-8" aria-label="Contact">
+      {site.photo && <img src={url(site.photo)} alt={site.photoAlt} width="320" height="400" class="w-full max-w-[16rem] grayscale-[15%] border border-line" loading="lazy" />}
+      <div>
+        <p class="kicker">Elsewhere</p>
+        <ul class="mt-2 space-y-1 text-[0.95rem]">
+          <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a class="link" href={site.profiles.github} rel="me noopener">GitHub</a></li>
+          <li><a class="link" href={site.profiles.x} rel="me noopener">X</a></li>
+          <li><a class="link" href={site.profiles.huggingface} rel="me noopener">Hugging Face</a></li>
+          <li><a class="link" href={site.profiles.linkedin} rel="me noopener">LinkedIn</a></li>
+          {site.profiles.medium && <li><a class="link" href={site.profiles.medium} rel="me noopener">Medium</a></li>}
+          <li><a class="link text-muted" href={url(site.cv.page)}>CV</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="kicker">Signature</p>
+        <p class="mt-2 font-tamil-serif text-[1.3rem] text-accent" lang="ta">{site.signature.ta}</p>
+        <p class="meta mt-1"><i>{site.signature.translit}</i> — {site.signature.meaning}</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mt-20 space-y-14">
+    <Section title="Interests" id="interests" note="And where I actually am with each.">
+      <table class="w-full text-[0.95rem] max-w-[46rem]">
+        <thead class="sr-only"><tr><th>Interest</th><th>Stage</th><th>Detail</th></tr></thead>
+        <tbody>
+          {interests.map((i) => (
+            <tr class="border-b border-line align-top">
+              <td class="py-2.5 pr-4 font-serif text-[1.08rem]">{i.href ? <a class="link" href={url(i.href)}>{i.topic}</a> : i.topic}</td>
+              <td class="py-2.5 pr-4 whitespace-nowrap"><span class:list={['tag', i.stage !== 'Exploring' && 'tag-accent']}>{i.stage}</span></td>
+              <td class="py-2.5 text-muted hidden sm:table-cell">{i.detail}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Section>
+
+    <Section title="Education" id="education">
+      <div>
+        <p class="font-serif text-[1.2rem]">Vellore Institute of Technology, Vellore</p>
+        <p class="text-muted">Integrated M.Tech, Computer Science and Engineering (Data Science)</p>
+        <p class="meta mt-1">2023 – expected 2028</p>
+      </div>
+    </Section>
+  </div>
+</BaseLayout>

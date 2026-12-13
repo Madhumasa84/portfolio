@@ -1,0 +1,7 @@
+# Newest first. One line per meaningful change to this website.
+- id: "2026-12-13-rebuild"
+  date: 2026-12-13
+  summary: Rebuilt the site from scratch with Astro — research, projects, writing, open source, notes and a /now page.
+- id: "2026-06-11-first"
+  date: 2026-06-11
+  summary: First version — a single-page portfolio.

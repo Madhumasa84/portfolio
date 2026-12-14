@@ -1,5 +1,5 @@
 ---
-title: A missing reasoning trace is a result, not a gap
+title: What can I check when the reasoning field is empty?
 description: Four of 24 reasoning-mode calls gave nothing to monitor.
 category: ml-experiments
 maturity: growing

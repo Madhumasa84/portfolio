@@ -1,6 +1,35 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+const calendarUrl = 'https://github-contributions-api.jogruber.de/v4/**';
+test.beforeEach(async ({ page }) => {
+  // Keep the full-site checks independent of third-party availability.
+  await page.route(calendarUrl, route => route.fulfill({ status: 200, json: {} }));
+});
+
+test('calendar refreshes and retains the last valid year after an incomplete response', async ({ page }) => {
+  const contributions = Array.from({ length: 365 }, (_, i) => ({
+    date: new Date(Date.UTC(2099, 0, i + 1)).toISOString().slice(0, 10),
+    count: 1, level: 1,
+  }));
+  let requests = 0;
+  await page.clock.install();
+  await page.route(calendarUrl, route => {
+    requests++;
+    contributions[0].count = requests;
+    return route.fulfill({ json: { contributions: requests > 2 ? [] : contributions } });
+  });
+  await page.goto('');
+  const total = page.locator('[data-total]');
+  await expect(total).toContainText('365 contributions');
+  await page.clock.fastForward(300000);
+  await expect(total).toContainText('366 contributions');
+  await page.clock.fastForward(300000);
+  await expect.poll(() => requests).toBe(3);
+  await expect(total).toContainText('366 contributions');
+  await expect(page.locator('.calendar i')).toHaveCount(365);
+});
+
 // Every page listed in the sitemap, plus pages kept out of it.
 async function sitePaths(page: Page): Promise<string[]> {
   const res = await page.request.get('sitemap-0.xml');

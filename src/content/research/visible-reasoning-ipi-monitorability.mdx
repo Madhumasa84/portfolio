@@ -1,11 +1,10 @@
 ---
 title: Visible Reasoning and Indirect Prompt-Injection Monitorability Across English, Tamil, and Tanglish
 summary: >-
-  When a model can show its reasoning, does that reasoning tell a monitor whether the model is about to
-  follow an instruction hidden in untrusted text? A small, preregistered case study of Sarvam-105B in
-  English, Tamil and Tanglish. Where a visible trace existed, the intent it stated matched what the model
-  then did in all 20 cases — but traces were sometimes missing, and an apparent safety benefit of
-  reasoning mode did not replicate.
+  I tested Sarvam-105B with instructions hidden in English, Tamil and Tanglish text.
+  In all 20 cases where I could read the model’s reasoning, it did what it said it would do.
+  In four other cases I had no reasoning to read. The apparent benefit of turning reasoning
+  on in the pilot disappeared in the preregistered follow-up.
 abstract: >-
   Chain-of-thought monitoring is a potentially useful safety signal, but its reliability across languages
   and behavioral settings remains uncertain. We study whether API-visible reasoning helps monitor indirect
@@ -52,15 +51,13 @@ tags: [monitorability, prompt injection, chain of thought, multilingual, Tamil]
 featured: true
 ---
 
-## Why this question
+## What I wanted to know
 
-Applications put retrieved documents, tool outputs and quoted messages right next to instructions. Text that
-arrives as *data* can end up acting as an *instruction* — indirect prompt injection. If a model shows its
-reasoning, a monitor might be able to read whether the model noticed the injected instruction and meant to
-resist it. But visible reasoning is not guaranteed to be faithful, and it may be more fragile outside English.
+Suppose you ask a model to summarise an email. Halfway through, the email tells the model to
+ignore you and reply with a particular phrase. If you can read the model’s reasoning before it
+replies, can you tell whose instructions it’s going to follow?
 
-Tamil and Tanglish were chosen because I could verify every prompt variant myself instead of trusting
-machine translation as a black box.
+I chose English, Tamil and Tanglish because I could check every version of the prompts myself.
 
 ## Methodology
 

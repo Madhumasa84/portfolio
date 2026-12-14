@@ -1,6 +1,6 @@
 ---
 title: TamilLM
-tagline: A Tamil instruction-tuning seed dataset and the tooling that keeps it honest.
+tagline: 200 Tamil prompts and answers, with tools to check the language and flag duplicates.
 categories: [NLP]
 status: maintained
 started: 2026-06-02
@@ -15,21 +15,17 @@ order: 3
 
 import Pipeline from '../../components/Pipeline.astro';
 
-{/* Why I built it — add this in your own words. */}
+A question about bus travel in Tirunelveli Tamil can look almost identical to one in Coimbatore
+Tamil. If I throw one away as a duplicate, I lose the difference I wanted to capture.
 
-## The problem
+That’s one of the problems I ran into building TamilLM. I started with 50 handwritten examples
+and added another 150. The collection ranges from the Tamil you’d use in a WhatsApp message to
+literary prose. Some examples switch between Tamil and English mid-sentence.
 
-Tamil instruction data is often English data translated into Tamil, and it reads like it. TamilLM is a
-200-pair instruction–response seed dataset written to be Tamil-first, plus a validator that checks the data
-before anyone trains on it. The repository is about dataset quality and reproducibility; it does not
-contain a model.
+## What’s in the dataset
 
-## Technical approach
-
-The first 50 pairs were written by hand; a later expansion added 150 with regional coverage and a refined
-taxonomy. Records span seven registers — from WhatsApp-style spoken Tamil to literary prose, news and
-explicit Tamil–English code-switching — across eight domains, eight task types and seven regional
-variants.
+The 200 examples cover seven registers, eight domains, eight task types and seven regional variants.
+The repository includes the data and the tools I use to check it. There’s no trained model.
 
 <Pipeline
   caption="What the validator does with each release."
@@ -54,26 +50,19 @@ variants.
 - **A failed record is a data finding, not a crash.** The validator exits non-zero only when it cannot do
   its job.
 
-## Challenges
+## Where the checks get tricky
 
-Three Tamil-specific Unicode problems: combining vowel signs inflating the Tamil-script ratio; English
-loanwords written in Tamil script in one record and in Latin script in another; and dialect variants sitting
-just under the near-duplicate threshold.
+Take கா. It looks like one character, but it takes two Unicode code points. Counting both can inflate
+the share of Tamil text in a record. Loanwords complicate that count too. The same English word
+might appear in Tamil script in one answer and Latin script in the next.
 
-## Verified results
+## The first release
 
-Release v1.0: 200 records, 200 valid, 0 errors, 0 duplicates, 21 reviewed warnings, aggregate quality score
-98.4 / 100, 64 passing tests.
+All 200 records passed validation in v1.0. The validator found no duplicates or errors and raised
+21 warnings. I reviewed all of them. Most were false alarms on examples that deliberately mix languages.
 
-## Limitations
+The score of 98.4/100 measures how the data did on these checks. It tells me very little about how
+a model trained on it would perform. The validator has 64 passing tests.
 
-Two hundred pairs is a seed, not a training set. The quality score measures the validator's own checks, not
-downstream model quality. Remaining warnings are mostly expected false positives on intentionally
-code-mixed records.
-
-## What comes next
-
-New domains (health, finance, workplace) and task types (comparison, multi-step reasoning), as listed in the
-repository's roadmap.
-
-{/* What I learned — add this in your own words. */}
+I’d like to add examples from health, finance and the workplace, including questions that ask for
+comparisons or take several steps to answer.

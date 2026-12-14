@@ -1,6 +1,6 @@
 ---
 title: JEV Reflex
-tagline: Runtime policy enforcement and pre-execution safety checks for AI coding agents.
+tagline: A tool that checks shell commands, patches and tool calls before a coding agent runs them.
 categories: [AI Safety, Infrastructure]
 status: active
 started: 2026-09-17
@@ -16,24 +16,19 @@ order: 1
 
 import Pipeline from '../../components/Pipeline.astro';
 
-{/* Why I built it — add this in your own words. */}
+I want a coding agent to run my tests without asking me every time. If a command could delete
+files outside the repository or expose a secret, I want a chance to read it first.
 
-## The problem
+I built JEV Reflex (`jrx`) to make that decision for each action. It can let the action run
+(`ALLOW`), ask for approval (`REVIEW`) or block it (`HOLD`).
 
-Coding agents such as Codex CLI and Claude Code run shell commands, write patches and call tools on a real
-machine. Most of the time that's the point; occasionally a proposed action is destructive, leaks a secret, or
-steps outside the repository. JEV Reflex (`jrx`) evaluates each proposed command or tool call **before it
-runs** and returns one of three decisions: `ALLOW`, `REVIEW` or `HOLD`.
+## How it decides
 
-## Technical approach
+Local rules check shell commands, Git operations, dependencies, secrets and repository boundaries.
+A second check uses a model, either locally on the CPU with ONNX Runtime or through a hosted service.
+The model’s scores can vary. Given the same scores and rule matches, the policy always makes the same decision.
 
-Each action is checked two ways. Deterministic local checks cover shell, Git and supply-chain patterns,
-destructive commands, secrets and repository boundaries. A semantic risk signal comes from either a local
-CPU ONNX model or a hosted service. A deterministic policy combines both: identical inputs always produce
-the same decision, even though the semantic model's scores can vary.
-
-It runs as a CLI wrapper, as an agent hook (adapters for Codex CLI, Claude Code and several other agent
-hosts), or as an MCP gateway.
+You can run `jrx` as a CLI wrapper, an MCP gateway or a hook in agents such as Codex CLI and Claude Code.
 
 ## Architecture
 
@@ -59,7 +54,11 @@ hosts), or as an MCP gateway.
   proposed policy and reports how many would flip, so relaxing a rule is visible in a pull request.
 - **Tamper-evident audit.** Decisions can be written to a SHA-256 hash-chained log.
 
-## Verified results
+## What the extra check costs
+
+On the same synthetic examples, adding the local model raised attack recall from 47.78% to 64.44%.
+It also flagged nearly one in four benign actions, up from one in twenty. The median check took
+884 ms with the model and less than a millisecond with rules alone.
 
 All runs use the same frozen synthetic holdout. "Friction" and "recall" count `REVIEW` or `HOLD`; hard false
 positives count benign `HOLD`s.
@@ -85,5 +84,3 @@ action is safe — enforcement only covers actions that are actually routed thro
 
 A single-pass model with a longer (8K) context window, and published benchmark artifacts for warm broker
 latency.
-
-{/* What I learned — add this in your own words. */}

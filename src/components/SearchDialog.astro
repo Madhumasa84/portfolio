@@ -46,10 +46,10 @@ const pagefindUrl = url('/pagefind/pagefind.js');
 
   async function search(q) {
     const id = ++seq;
-    const pf = await load();
-    if (!pf) return;
     if (!q.trim()) { list.innerHTML = ''; status.textContent = ''; return; }
-    const res = await pf.debouncedSearch(q, {}, 150);
+    const pf = await load();
+    if (!pf || id !== seq) return;
+    const res = await pf.debouncedSearch(q, {}, 50);
     if (res === null || id !== seq) return;
     const data = await Promise.all(res.results.slice(0, 8).map((r) => r.data()));
     if (id !== seq) return;

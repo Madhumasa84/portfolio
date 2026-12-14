@@ -12,7 +12,7 @@ export const site = {
     meaning: 'boundlessness — the absence of limits',
   },
   description:
-    'Madhusudhanan G — student, researcher and engineer from Tamil Nadu, working on how intelligent systems reason, where they fail, and how to make them more reliable.',
+    'Madhusudhanan G — computer science student at VIT Vellore. I work on prompt injection, coding agents and Tamil language data.',
   location: 'Vellore, Tamil Nadu, India',
   /** Public contact address. Change it here; it is used everywhere. */
   email: 'smkp84@gmail.com',

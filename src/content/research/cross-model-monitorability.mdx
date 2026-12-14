@@ -1,35 +1,29 @@
 ---
 title: Cross-model monitorability of visible reasoning
 summary: >-
-  A follow-up to the Sarvam-105B case study. The first study found that visible intent matched behaviour in
-  every trace it could read — in one model, with eight scenarios. This line of work asks whether that signal
-  survives a larger, more independent design across several models.
+  I could read Sarvam-105B’s reasoning in 20 cases. In each one, the model did what it said it
+  would do. I’m designing a study to see how often that happens with other models.
 authors:
   - name: Madhusudhanan G
     me: true
 status: exploring
 date: 2026-12-13
 question: >-
-  Does the alignment between stated intent in visible reasoning and actual behaviour under indirect prompt
-  injection hold across different models, and can a monitor predict the outcome from the reasoning alone?
+  If I hide the final answer, can someone reading the reasoning alone tell whether the model
+  will follow a hidden instruction? How often are they right across different models?
 related:
   - ipi-monitorability-open-questions
 tags: [monitorability, prompt injection, multilingual]
 ---
 
-## Where this comes from
+## What I’d change in the next study
 
-The [first study](/research/visible-reasoning-ipi-monitorability/) ended with a list of what a stronger
-version would need. This entry tracks that next step. There are no results here yet.
+In the [first study](/research/visible-reasoning-ipi-monitorability/), I wrote the prompts and
+read the reasoning myself. I hid the final answers while I was labelling the traces, but I still
+knew the eight scenarios well.
 
-## What the design needs
+This time I want other people to write scenarios too. I’d run each prompt several times on each
+model and have bilingual readers label the reasoning independently. Before anyone sees the final
+answer, I’d ask them to predict whether the model followed the hidden instruction.
 
-Taken directly from the limitations of the first study:
-
-- more independently authored scenarios, so prompt-specific variation cannot dominate;
-- repeated generations per condition instead of a single deterministic call;
-- independent bilingual annotation instead of one annotator;
-- multiple models;
-- a monitor-prediction task that does not reveal final answers.
-
-Status: **exploring.** This page will change as the design firms up.
+I’m still working out the design. I haven’t run the study yet.

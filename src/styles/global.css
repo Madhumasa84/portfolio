@@ -18,10 +18,10 @@
 
 :root {
   --paper: #f8f7f2;
-  --ink: #191919;
-  --muted: #666666;
-  --line: #e3e1da;
-  --accent: #48634c;
+  --ink: #18251f;
+  --muted: #595e59;
+  --line: #d8ddd4;
+  --accent: #21624e;
   --wash: #efeee7;
   --mark: #dfe7dc;
   color-scheme: light;
@@ -32,7 +32,7 @@
   --ink: #eaeaea;
   --muted: #a0a0a0;
   --line: #303030;
-  --accent: #a4c2a5;
+  --accent: #90d8b8;
   --wash: #1c1c1b;
   --mark: #2a3529;
   color-scheme: dark;
@@ -90,21 +90,6 @@
   p {
     text-wrap: pretty;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-}
-
-/* Cross-document view transitions: a quiet cross-fade between pages in supporting browsers. */
-@view-transition {
-  navigation: auto;
-}
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
 }
 
 @layer components {
@@ -138,7 +123,7 @@
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--accent);
   }
 
   /* A quiet bordered label. */

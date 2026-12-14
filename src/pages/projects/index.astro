@@ -14,12 +14,7 @@ const options = PROJECT_CATEGORIES.map((c) => ({ value: slug(c), label: c, count
 const meta = pages['/projects/'];
 ---
 <BaseLayout title={meta.title} description={meta.description}>
-  <PageHeader title="Projects">
-    <p>
-      Things I’ve built to understand a problem properly. Each one has a write-up with the approach, the
-      results I could verify, and the limitations I know about.
-    </p>
-  </PageHeader>
+  <PageHeader title="Projects" />
 
   {options.length > 1 && <div class="mb-6"><FilterBar param="category" label="Filter projects by category" options={options} list="#project-list" /></div>}
 

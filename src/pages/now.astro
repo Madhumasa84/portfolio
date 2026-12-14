@@ -11,15 +11,13 @@ const { Content } = await render(now);
 const meta = pages['/now/'];
 ---
 <BaseLayout title={meta.title} description={meta.description}>
-  <PageHeader title="Now" kicker={`Updated ${formatDate(now.data.updated)}`}>
-    <p>What I’m focused on at the moment. This is a <a class="link" href="https://nownownow.com/about">now page</a>; if it’s months out of date, nudge me.</p>
-  </PageHeader>
+  <PageHeader title="Now" kicker={`Updated ${formatDate(now.data.updated)}`} />
 
   <div class="grid gap-14 lg:grid-cols-[minmax(0,40rem)_1fr] lg:gap-16">
     <div class="prose !max-w-none [&_h2]:!mt-10 [&_h2:first-child]:!mt-0"><Content /></div>
     {now.data.exploring.length > 0 && (
       <aside aria-labelledby="exploring-h">
-        <h2 id="exploring-h" class="kicker">Currently exploring</h2>
+        <h2 id="exploring-h" class="kicker">Questions I’m working on</h2>
         <ul class="mt-3 space-y-4">
           {now.data.exploring.map((e) => (
             <li class="border-l border-line pl-4">

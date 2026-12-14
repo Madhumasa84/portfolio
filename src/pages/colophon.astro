@@ -22,7 +22,7 @@ const meta = pages['/colophon/'];
     </p>
     <h2>Colour</h2>
     <p>
-      Warm paper and near-black ink, with one muted forest green for links and marks. The dark theme keeps the same
+      Warm paper and near-black ink, with forest green links and a burnt orange sun. The dark theme keeps the same
       structure. Your choice of theme is remembered in your browser’s local storage, and that is the only thing this
       site stores.
     </p>
@@ -33,8 +33,9 @@ const meta = pages['/colophon/'];
       Equations are typeset with <a href="https://katex.org">KaTeX</a> and code is highlighted with
       <a href="https://shiki.style">Shiki</a> when the site is built, so neither needs JavaScript in your browser.
       Search is <a href="https://pagefind.app">Pagefind</a>, an index that is also generated at build time. Social
-      preview images are drawn with Satori. Open-source contribution counts and Medium posts are fetched while
-      building, never from your browser.
+      preview images are drawn with Satori. Merged pull requests and Medium posts are fetched at build time.
+      The homepage also checks the <a href="https://github.com/grubersjoe/github-contributions-api">GitHub Contributions API</a>
+      for public activity on load and every five minutes while the page is visible.
     </p>
     <h2>The signature</h2>
     <p>

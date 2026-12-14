@@ -1,0 +1,27 @@
+---
+// Interpolate between ridge lines to draw a contour print entirely at build time.
+const ridges = [
+  [160, 55, 130, 95, 40, 162, 118, 245, 205, 275, 55, 335, 85, 378, 107, 397, 150, 440, 142],
+  [180, 55, 210, 95, 115, 162, 150, 245, 192, 275, 98, 335, 128, 378, 150, 397, 140, 440, 142],
+  [180, 55, 88, 95, 198, 162, 177, 245, 151, 275, 248, 335, 192, 378, 151, 397, 172, 440, 142],
+  [180, 55, 208, 95, 245, 162, 229, 245, 208, 275, 290, 335, 214, 378, 163, 397, 202, 440, 142],
+];
+const contours = ridges.slice(1).map((ridge, layer) =>
+  Array.from({ length: 18 }, (_, i) => {
+    const [start, ...points] = ridge.map((end, j) => Math.round(ridges[layer][j] + (end - ridges[layer][j]) * i / 17));
+    return `M0 ${start}C${points.join(' ')}`;
+  }).join('')
+);
+---
+<svg class="text-accent w-full hidden lg:block" viewBox="0 0 440 280" aria-hidden="true">
+  <defs>
+    <pattern id="sky" width="11" height="11" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.8" fill="currentColor" opacity=".28" />
+    </pattern>
+  </defs>
+  <rect width="440" height="242" fill="url(#sky)" />
+  <circle cx="210" cy="83" r="42" fill="#df7446" />
+  {contours.map((d, i) => (
+    <path d={d} fill="none" stroke="currentColor" stroke-width=".95" opacity={0.58 + i * 0.2} />
+  ))}
+</svg>

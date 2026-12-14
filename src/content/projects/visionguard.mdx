@@ -1,6 +1,6 @@
 ---
 title: VisionGuard
-tagline: CPU-based human fall detection from pose landmarks and a small temporal neural network.
+tagline: A small model that looks for falls in recorded video and runs on a CPU.
 categories: [Machine Learning]
 status: maintained
 started: 2026-10-22
@@ -15,19 +15,18 @@ order: 2
 
 import Pipeline from '../../components/Pipeline.astro';
 
-{/* Why I built it — add this in your own words. */}
+VisionGuard caught 71 of 77 staged falls in my tests. It also raised **95 false alarms an hour**.
+That second number is why I wouldn’t put it in charge of watching someone. It’s research software,
+**not a medical device**.
 
-## The problem
+## How I track movement
 
-Detect falls in recorded video on an ordinary CPU, without a hosted inference API — and be honest about when
-the system cannot tell. VisionGuard is research software, **not a medical device**: it can miss falls and
-raises frequent false alerts.
+I use MediaPipe to find 33 points on the body in each frame. I map them to the 17 points in the
+COCO skeleton and normalise their positions. The model sees 30 frames at a time. Every five frames,
+it gets another look.
 
-## Technical approach
-
-MediaPipe extracts 33 pose landmarks per frame, which are mapped to the 17-point COCO skeleton and
-normalised. A 66,274-parameter temporal CNN classifies 30-frame windows (5-frame stride), running on ONNX
-Runtime by default with a PyTorch CPU backend for comparison.
+The classifier is a temporal CNN with 66,274 parameters. It runs locally with ONNX Runtime by default.
+I kept a PyTorch CPU backend so I could compare the two.
 
 ## Architecture
 
@@ -55,7 +54,7 @@ Runtime by default with a PyTorch CPU backend for comparison.
 - **Calibrated probabilities.** Temperature scaling keeps the reported probability meaningful.
 - **Evaluate on unseen people.** Results come from leave-one-subject-out validation, not random splits.
 
-## Verified results
+## Testing on people the model hadn’t seen
 
 GMDCSA-24: 160 staged recordings from four adult participants, four-fold leave-one-subject-out.
 
@@ -71,9 +70,7 @@ The repository has 51 automated tests, including ONNX/PyTorch parity and low-vis
 
 ## Limitations
 
-Ninety-five false alarms an hour is far too many for real use. Four staged adult participants say nothing
-about everyday falls, older adults or clinical populations. These results predate the demo's
-tracking-quality safeguard and were not regenerated. Pose-based inference does not anonymise the uploaded
+Four adults acted out the falls. I don’t know how well the model would work with older adults,
+in a clinic or with everyday footage. I added the tracking check after these tests, so the table
+doesn’t tell us how much it helps. Pose-based inference does not anonymise the uploaded
 video.
-
-{/* What I learned and what comes next — add these in your own words. */}

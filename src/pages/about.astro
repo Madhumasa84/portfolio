@@ -33,35 +33,32 @@ const meta = pages['/about/'];
   <div class="grid gap-12 lg:grid-cols-[minmax(0,40rem)_1fr] lg:gap-16">
     <div class="prose !max-w-none">
       <p>
-        I’m Madhusudhanan. I’m from Vellore, in Tamil Nadu, where I’m studying for an integrated M.Tech in Computer
-        Science and Engineering, specialising in data science, at VIT.
+        I’m Madhusudhanan. I live in Vellore, Tamil Nadu, where I’m studying computer science at VIT.
+        I’m in the integrated M.Tech programme, specialising in data science.
       </p>
       <p>
-        I’m interested in how intelligent systems reason, where they fail, and how to make them more reliable. In
-        practice that has meant working close to the places where models meet the real world: agents running
-        commands on someone’s machine, instructions hidden inside documents a model was only meant to read, and
-        reasoning traces that may or may not reflect what a model actually does.
+        I work in English, Tamil and Tanglish. When I wrote the prompts for my
+        <a href={url('/research/visible-reasoning-ipi-monitorability/')}>first paper</a>,
+        I could read each version myself and check that I was asking the same thing in all three.
       </p>
       <p>
-        Most of that has happened in the open. In 2026 I started <a href={url('/projects/tamillm/')}>TamilLM</a> in June,
-        began contributing to <a href={url('/open-source/#llm-d-router')}>llm-d-router</a> in July and
-        <a href={url('/open-source/#prismor')}>Prismor</a> in August, put out my
-        <a href={url('/research/visible-reasoning-ipi-monitorability/')}>first preprint</a> that August, and built
-        <a href={url('/projects/jev-reflex/')}>JEV Reflex</a> and <a href={url('/projects/visionguard/')}>VisionGuard</a>
-        that autumn.
+        In that study I turned on the model’s reasoning mode.
+        In one case it followed a hidden instruction and sent back an empty reasoning field.
+        If I’d been relying on that field to catch the mistake, I’d have missed it.
       </p>
       <p>
-        Reliability matters most where a system acts on its own — and that is where AI is heading. I would rather
-        understand a failure precisely, and say what a result does <em>not</em> show, than overstate what works.
+        With coding agents I can also check the action itself. I built
+        <a href={url('/projects/jev-reflex/')}>JEV Reflex</a> to look at a command before it runs.
+        I’ve worked on similar problems in <a href={url('/open-source/#prismor')}>Prismor</a>,
+        including a bug that could undo someone’s request to hide sensitive information.
       </p>
       <p>
-        Tamil is part of who I am, and it shapes the work. Language technology is usually built English-first, with
-        Tamil arriving later as a translation. TamilLM, and the Tamil and Tanglish arms of the monitorability study,
-        start from Tamil instead.
+        My <a href={url('/projects/tamillm/')}>TamilLM</a> project started with 50 handwritten examples.
+        One of the trickier decisions was when to keep two very similar sentences. A question about
+        taking a bus can sound different in Tirunelveli and Coimbatore. I wanted both versions in the dataset.
       </p>
       <p>
-        In the long run I want to help build the research ecosystem in Tamil Nadu, so that careful work on questions
-        like these can be done from here.
+        I’d like to keep doing research here in Tamil Nadu and help more people do the same.
       </p>
     </div>
 
@@ -88,7 +85,7 @@ const meta = pages['/about/'];
   </div>
 
   <div class="mt-20 space-y-14">
-    <Section title="Interests" id="interests" note="And where I actually am with each.">
+    <Section title="Interests" id="interests">
       <table class="w-full text-[0.95rem] max-w-[46rem]">
         <thead class="sr-only"><tr><th>Interest</th><th>Stage</th><th>Detail</th></tr></thead>
         <tbody>

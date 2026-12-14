@@ -1,0 +1,133 @@
+---
+import { site } from '../config/site';
+import { cached, fetchText } from '../lib/cache';
+import { parseCalendar } from '../lib/calendar';
+
+const endpoint = `https://github-contributions-api.jogruber.de/v4/${site.github.username}?y=last`;
+const snapshot = await cached(`calendar-${site.github.username}`, 3600000, async () =>
+  parseCalendar(JSON.parse(await fetchText(endpoint)))
+);
+---
+<section data-pagefind-ignore aria-labelledby="activity-heading" class="activity mt-10 sm:mt-14">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h2 id="activity-heading" class="text-[1.45rem]">GitHub contributions<span class="sr-only"> in the last year</span></h2>
+    <a href={site.profiles.github} class="meta hover:underline">@{site.github.username} ↗</a>
+  </div>
+  <div aria-hidden="true" class="calendar" data-endpoint={endpoint} data-days={JSON.stringify(snapshot?.value.days)}></div>
+  <div class="flex flex-wrap items-center justify-between gap-2 meta">
+    <p data-total>{snapshot ? `${snapshot.value.total.toLocaleString('en-US')} contributions in the last year` : 'View activity on GitHub'}</p>
+    <span class="flex items-center gap-1" aria-hidden="true">
+      Less {[0,1,2,3,4].map(level => <i data-level={level} />)} More
+    </span>
+  </div>
+</section>
+
+<script>
+  import { parseCalendar } from '../lib/calendar';
+
+  const grid = document.querySelector<HTMLElement>('.calendar')!;
+  const label = document.querySelector<HTMLElement>('[data-total]')!;
+  const month = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
+  const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  let lastDate = '';
+  let summary = '';
+  function render(calendar: ReturnType<typeof parseCalendar>) {
+    const { days, total, offset, weeks } = calendar;
+    const end = days[days.length - 1].date;
+    if (end < lastDate) return;
+    lastDate = end;
+    const cells = document.createDocumentFragment();
+    grid.style.setProperty('--weeks', String(weeks));
+    days.forEach(({ date, count, level }, i) => {
+      const column = Math.floor((offset + i) / 7) + 1;
+      if (date.endsWith('-01') && column <= weeks - 2) {
+        const name = document.createElement('span');
+        name.textContent = month.format(new Date(date));
+        name.style.gridArea = `1 / ${column} / 2 / span 3`;
+        cells.append(name);
+      }
+      const cell = document.createElement('i');
+      cell.style.gridArea = `${2 + (offset + i) % 7} / ${column}`;
+      cell.dataset.level = String(level);
+      cell.title = `${count} contribution${count === 1 ? '' : 's'} on ${date}`;
+      cells.append(cell);
+    });
+    grid.replaceChildren(cells);
+    summary = `${total.toLocaleString('en-US')} contributions through ${dateFormat.format(new Date(end))}`;
+    label.textContent = summary;
+  }
+
+  let previous = grid.dataset.days;
+  if (previous) render(parseCalendar({ contributions: JSON.parse(previous) }));
+  grid.addEventListener('pointerover', event => {
+    const title = (event.target as HTMLElement).title;
+    if (title) label.textContent = title;
+  });
+  grid.addEventListener('pointerleave', () => {
+    if (summary) label.textContent = summary;
+  });
+
+  let lastCheck = 0;
+  async function refresh() {
+    if (document.hidden || Date.now() - lastCheck < 300000) return;
+    lastCheck = Date.now();
+    try {
+      const response = await fetch(grid.dataset.endpoint!, {
+        signal: AbortSignal.timeout(8000), referrerPolicy: 'no-referrer'
+      });
+      if (!response.ok) return;
+      const calendar = parseCalendar(await response.json());
+      const next = JSON.stringify(calendar.days);
+      if (previous !== next) {
+        render(calendar);
+        previous = next;
+      }
+    } catch {
+      // Retain the last dated snapshot when offline or rate limited.
+    }
+  }
+  refresh();
+  setInterval(refresh, 300000);
+  document.addEventListener('visibilitychange', refresh);
+</script>
+
+<style>
+  .activity {
+    padding: 1.3rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--paper), var(--ink) 2%);
+  }
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks, 53), minmax(0, 1fr));
+    grid-template-rows: 1.3rem repeat(7, 1fr);
+    gap: clamp(1px, 0.32vw, 4px);
+    margin: .4rem 0 .8rem;
+    font: .72rem var(--font-mono);
+    color: var(--muted);
+    min-height: clamp(70px, 12vw, 156px);
+  }
+  .activity :global(i) {
+    background: var(--line);
+    border-radius: 2px;
+    aspect-ratio: 1;
+    width: 100%;
+  }
+  .activity span i { width: .65rem; }
+  .activity :global([data-level="1"]) { background: #b1dbbd; }
+  .activity :global([data-level="2"]) { background: #71b68e; }
+  .activity :global([data-level="3"]) { background: #348465; }
+  .activity :global([data-level="4"]) { background: #135640; }
+  :global([data-theme="dark"]) .activity :global([data-level="1"]) { background: #245542; }
+  :global([data-theme="dark"]) .activity :global([data-level="2"]) { background: #368664; }
+  :global([data-theme="dark"]) .activity :global([data-level="3"]) { background: #59bd8e; }
+  :global([data-theme="dark"]) .activity :global([data-level="4"]) { background: #a6efc0; }
+  @media (max-width: 42rem) {
+    .activity { padding: .85rem; }
+    [data-total] { text-wrap: balance; }
+    .activity .meta { font-size: .72rem; }
+    .calendar :global(span:nth-of-type(even)) { visibility: hidden; }
+    .activity :global(i) { border-radius: 1px; }
+  }
+</style>

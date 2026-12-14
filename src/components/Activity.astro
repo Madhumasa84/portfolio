@@ -59,12 +59,23 @@ const snapshot = await cached(`calendar-${site.github.username}`, 3600000, async
 
   let previous = grid.dataset.days;
   if (previous) render(parseCalendar({ contributions: JSON.parse(previous) }));
+  function showDay(target: EventTarget | null) {
+    const cell = target instanceof HTMLElement && target.matches('.calendar i') ? target : null;
+    grid.querySelector('[data-selected]')?.removeAttribute('data-selected');
+    cell?.setAttribute('data-selected', '');
+    if (summary) label.textContent = cell?.title || summary;
+  }
+
   grid.addEventListener('pointerover', event => {
-    const title = (event.target as HTMLElement).title;
-    if (title) label.textContent = title;
+    if (event.pointerType === 'mouse') showDay(event.target);
   });
-  grid.addEventListener('pointerleave', () => {
-    if (summary) label.textContent = summary;
+  grid.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') showDay(null);
+  });
+  // A tap ends with pointerleave. Keep its date visible until the next tap.
+  document.addEventListener('click', event => {
+    if (event instanceof PointerEvent && event.pointerType === 'mouse') return;
+    showDay(event.target);
   });
 
   let lastCheck = 0;
@@ -113,6 +124,15 @@ const snapshot = await cached(`calendar-${site.github.username}`, 3600000, async
     border-radius: 2px;
     aspect-ratio: 1;
     width: 100%;
+  }
+  .calendar :global([data-selected]) {
+    outline: 1px solid var(--ink);
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .calendar :global(i) { transition: scale 100ms ease-out; }
+    .calendar :global([data-selected]) { scale: 1.18; }
   }
   .activity span i { width: .65rem; }
   .activity :global([data-level="1"]) { background: #b1dbbd; }

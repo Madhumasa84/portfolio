@@ -401,3 +401,53 @@
 .prose .not-prose li + li {
   margin-top: 0;
 }
+
+/* Keep pointer feedback local to the control, without moving nearby text. */
+@layer components {
+  :where(a, button, summary) {
+    -webkit-tap-highlight-color: var(--mark);
+  }
+  :where(header button, header summary, [aria-label="Elsewhere"] a) {
+    border-radius: 5px;
+  }
+  :where(a, button, summary):active,
+  :where(header button, header summary, [aria-label="Elsewhere"] a):focus-visible,
+  :where(.rows > li, #exploring li):focus-within {
+    background-color: var(--mark);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(header button, header summary, [aria-label="Elsewhere"] a):hover {
+      background-color: var(--mark);
+    }
+    :where(.rows > li, #exploring li):hover {
+      background-color: var(--wash);
+    }
+    .link:hover {
+      color: var(--accent);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.rows > li, #exploring li, [aria-label="Elsewhere"] a) {
+      transition: background-color 140ms ease-out;
+    }
+    :where(header button, header summary, .filter-chip, [aria-label="Elsewhere"] a) {
+      transition-property: background-color, color, scale;
+      transition-duration: 120ms;
+    }
+    :where(header button, header summary, .filter-chip, [aria-label="Elsewhere"] a):active {
+      transition-duration: 45ms;
+      scale: .95;
+    }
+    [aria-label="Elsewhere"] a span {
+      transition: translate 150ms ease-out;
+    }
+    [aria-label="Elsewhere"] a:focus-visible span {
+      translate: 2px -2px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [aria-label="Elsewhere"] a:hover span {
+        translate: 2px -2px;
+      }
+    }
+  }
+}

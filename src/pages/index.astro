@@ -31,14 +31,14 @@ const contact = [
 ];
 ---
 <BaseLayout title={pages['/'].title} description={pages['/'].description} jsonLd={personLd()}>
-  <div class="grid lg:grid-cols-[1.48fr_1fr] items-center gap-6">
+  <div class="grid md:grid-cols-[1.48fr_1fr] items-center gap-6">
     <div>
       <p class="flex flex-wrap items-center gap-x-3 text-accent">
         <span lang="ta" class="font-tamil-serif" title={site.signature.meaning}>{site.signature.ta}</span>
         <span class="hidden sm:block h-px w-7 bg-current" aria-hidden="true"></span>
         <span class="font-mono text-[0.75rem]">{site.tagline}</span>
       </p>
-      <h1 class="mt-5 text-[clamp(1.8rem,9.4vw,4.25rem)] lg:text-[min(5.65vw,4.25rem)] leading-none tracking-[-0.04em]">
+      <h1 class="mt-5 text-[clamp(1.8rem,9.4vw,4.25rem)] md:text-[min(5.65vw,4.25rem)] leading-none tracking-[-0.04em]">
         {site.name}<span class="text-accent">.</span>
       </h1>
       <p class="mt-4 text-[1.07rem] leading-[1.65] max-w-[35rem]">

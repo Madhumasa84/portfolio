@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import PointerMotion from '../components/PointerMotion.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
@@ -84,5 +85,6 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </main>
     <Footer />
     <SearchDialog />
+    <PointerMotion />
   </body>
 </html>
